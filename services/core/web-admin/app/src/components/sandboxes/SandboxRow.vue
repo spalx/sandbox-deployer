@@ -7,6 +7,7 @@ import VisibilityControl from './VisibilityControl.vue';
 import ElapsedTime from '@/components/ui/ElapsedTime.vue';
 import TimeAgo from '@/components/ui/TimeAgo.vue';
 import { shortCommit } from '@/common/sandbox';
+import { useDataSetsStore } from '@/stores/dataSets';
 import { useSandboxesStore } from '@/stores/sandboxes';
 import type { ISandbox } from '@/types/sandbox';
 
@@ -17,6 +18,7 @@ interface Props {
 const { sandbox } = defineProps<Props>();
 
 const sandboxesStore = useSandboxesStore();
+const dataSetsStore = useDataSetsStore();
 const startedAt = computed(() => sandboxesStore.startedAt[sandbox.id]);
 </script>
 
@@ -35,6 +37,10 @@ const startedAt = computed(() => sandboxesStore.startedAt[sandbox.id]);
       <p class="mt-0.5 flex flex-wrap gap-x-4 text-sm text-ink-soft">
         <span v-if="sandbox.commit" class="font-mono" :title="sandbox.commit" data-testid="sandbox-commit">
           {{ shortCommit(sandbox.commit) }}
+        </span>
+        <span v-if="sandbox.data_set" class="wrap-anywhere" title="Starting data" data-testid="sandbox-data-set">
+          <i class="pi pi-database mr-1 text-xs" aria-hidden="true" />
+          <span class="sr-only">Starting data: </span>{{ dataSetsStore.titleOf(sandbox.data_set) }}
         </span>
         <span class="wrap-anywhere" data-testid="sandbox-owner">{{
           sandbox.is_owner ? 'You' : sandbox.owner.name

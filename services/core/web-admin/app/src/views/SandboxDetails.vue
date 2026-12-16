@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import Button from 'primevue/button';
 import Message from 'primevue/message';
 import Skeleton from 'primevue/skeleton';
@@ -12,6 +12,7 @@ import ElapsedTime from '@/components/ui/ElapsedTime.vue';
 import TimeAgo from '@/components/ui/TimeAgo.vue';
 import { isInProgress, shortCommit } from '@/common/sandbox';
 import { isHttpUrl } from '@/common/url';
+import { useDataSetsStore } from '@/stores/dataSets';
 import { useSandboxesStore } from '@/stores/sandboxes';
 
 interface Props {
@@ -21,6 +22,7 @@ interface Props {
 const { id } = defineProps<Props>();
 
 const sandboxesStore = useSandboxesStore();
+const dataSetsStore = useDataSetsStore();
 
 const sandbox = computed(() => sandboxesStore.byId[id]);
 const startedAt = computed(() => sandboxesStore.startedAt[id]);
@@ -46,6 +48,7 @@ watch(
   },
   { immediate: true }
 );
+onMounted(() => dataSetsStore.fetch());
 watch(sandbox, (shown) => (wasShown.value ||= !!shown), { immediate: true });
 </script>
 
@@ -90,6 +93,10 @@ watch(sandbox, (shown) => (wasShown.value ||= !!shown), { immediate: true });
         <dd class="font-mono" :title="sandbox.commit" data-testid="sandbox-commit">
           {{ shortCommit(sandbox.commit) }}
         </dd>
+      </div>
+      <div v-if="sandbox.data_set">
+        <dt class="text-sm text-ink-soft">Starting data</dt>
+        <dd class="wrap-anywhere" data-testid="sandbox-data-set">{{ dataSetsStore.titleOf(sandbox.data_set) }}</dd>
       </div>
       <div>
         <dt class="text-sm text-ink-soft">Owner</dt>

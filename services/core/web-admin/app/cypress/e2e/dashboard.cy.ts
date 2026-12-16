@@ -1,5 +1,5 @@
-import { apiUrl, byTestId, dashboardHas, signedInAs } from '../support/commands';
-import { capacity, minutesAgo, othersSandbox, sandbox } from '../support/fixtures';
+import { apiUrl, byTestId, dashboardHas, serverHas, signedInAs } from '../support/commands';
+import { capacity, dataSets, minutesAgo, othersSandbox, sandbox } from '../support/fixtures';
 import { serverSends } from '../support/socket';
 
 describe('Dashboard', () => {
@@ -20,6 +20,15 @@ describe('Dashboard', () => {
       cy.contains('Changed 5 minutes ago');
     });
     cy.get(byTestId('shared-sandboxes')).find(byTestId('sandbox-owner')).should('contain.text', 'Tamar Cohen');
+  });
+
+  it('shows the title of the data a sandbox started on, and the name of data that was removed', () => {
+    serverHas(dataSets);
+    dashboardHas([sandbox({ data_set: 'large-shop' }), othersSandbox({ data_set: 'old-shop' })]);
+    cy.visit('/');
+
+    cy.get(byTestId('own-sandboxes')).find(byTestId('sandbox-data-set')).should('contain.text', 'Large shop');
+    cy.get(byTestId('shared-sandboxes')).find(byTestId('sandbox-data-set')).should('contain.text', 'old-shop');
   });
 
   it('explains an empty dashboard', () => {

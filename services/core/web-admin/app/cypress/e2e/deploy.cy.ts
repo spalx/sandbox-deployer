@@ -1,5 +1,5 @@
-import { apiUrl, byTestId, dashboardHas, sandboxPageHas, signedInAs } from '../support/commands';
-import { branches, capacity, sandbox } from '../support/fixtures';
+import { apiUrl, byTestId, dashboardHas, sandboxPageHas, serverHas, signedInAs } from '../support/commands';
+import { branches, capacity, dataSets, sandbox } from '../support/fixtures';
 
 const queued = sandbox({ id: 'sandbox-5', status: 'queued', commit: null });
 
@@ -23,6 +23,7 @@ describe('Deploy a sandbox', () => {
 
     cy.get(byTestId('branch-select')).should('contain.text', 'main');
     cy.get(byTestId('deploy-public')).find('input').should('not.be.checked');
+    cy.get(byTestId('deploy-dialog')).should('not.contain.text', 'Starting data');
     cy.get(byTestId('deploy-submit')).click();
     cy.get(byTestId('deploy-submit')).should('be.disabled');
 
@@ -30,6 +31,55 @@ describe('Deploy a sandbox', () => {
     cy.location('pathname').should('eq', '/sandboxes/sandbox-5');
     cy.get(byTestId('sandbox-status')).should('contain.text', 'Queued');
     cy.get(byTestId('progress-hint')).should('contain.text', 'can take many minutes');
+    cy.get(byTestId('sandbox-data-set')).should('not.exist');
+  });
+
+  it('starts empty when there are data sets and none is chosen', () => {
+    serverHas(dataSets);
+    cy.intercept('POST', apiUrl('/sandboxes'), { statusCode: 201, body: queued }).as('create');
+    openDialog();
+
+    cy.get(byTestId('data-set-select')).should('contain.text', 'Empty');
+    cy.get(byTestId('data-set-description')).should('not.exist');
+    cy.get(byTestId('deploy-submit')).click();
+
+    cy.wait('@create').its('request.body').should('deep.equal', { branch: 'main', is_public: false });
+  });
+
+  it('starts on the chosen data set, and shows its title', () => {
+    const withData = { ...queued, data_set: 'large-shop' };
+    serverHas(dataSets);
+    sandboxPageHas(withData);
+    cy.intercept('POST', apiUrl('/sandboxes'), { statusCode: 201, body: withData }).as('create');
+    openDialog();
+
+    cy.get(byTestId('data-set-select')).click();
+    cy.get(byTestId('data-set-option')).should('have.length', 3);
+    cy.contains(byTestId('data-set-option'), 'Large shop').click();
+    cy.get(byTestId('data-set-description')).should('contain.text', 'A year of orders');
+    cy.get(byTestId('deploy-submit')).click();
+
+    cy.wait('@create')
+      .its('request.body')
+      .should('deep.equal', { branch: 'main', is_public: false, data_set: 'large-shop' });
+    cy.get(byTestId('sandbox-data-set')).should('contain.text', 'Large shop');
+  });
+
+  it('deploys empty when the data sets cannot be loaded, and offers to load them again', () => {
+    cy.intercept('GET', apiUrl('/data-sets'), { statusCode: 502, body: {} });
+    cy.intercept('POST', apiUrl('/sandboxes'), { statusCode: 201, body: queued }).as('create');
+    openDialog();
+    cy.get(byTestId('data-sets-error')).should('be.visible');
+    cy.get(byTestId('data-set-select')).should('not.exist');
+    cy.get(byTestId('deploy-submit')).should('be.enabled');
+
+    serverHas(dataSets);
+    cy.get(byTestId('data-sets-error')).contains('button', 'Load again').click();
+    cy.get(byTestId('data-set-select')).should('contain.text', 'Empty');
+    cy.get(byTestId('data-sets-error')).should('not.exist');
+
+    cy.get(byTestId('deploy-submit')).click();
+    cy.wait('@create').its('request.body').should('deep.equal', { branch: 'main', is_public: false });
   });
 
   it('deploys a searched branch, visible to others', () => {

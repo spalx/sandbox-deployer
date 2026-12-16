@@ -3,14 +3,16 @@ import { computed, ref, watch } from 'vue';
 import Message from 'primevue/message';
 
 import BranchSelect from './BranchSelect.vue';
+import DataSetSelect from './DataSetSelect.vue';
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
 import Result from '@/common/Result';
+import { useDataSetsStore } from '@/stores/dataSets';
 import { useSandboxesStore } from '@/stores/sandboxes';
 import type { ISandbox } from '@/types/sandbox';
 
 interface Props {
   sandbox: ISandbox;
-  // With it the user picks a branch; without it the current branch is deployed at its latest commit.
+  // With it the user picks a branch and the data; without it the current branch is deployed at its latest commit.
   pickBranch: boolean;
 }
 
@@ -18,14 +20,22 @@ const { sandbox, pickBranch } = defineProps<Props>();
 const visible = defineModel<boolean>('visible', { required: true });
 
 const sandboxesStore = useSandboxesStore();
+const dataSetsStore = useDataSetsStore();
 const branch = ref<string | null>(null);
+const dataSet = ref<string | null>(null);
 
 const isSwitch = computed(() => pickBranch && branch.value !== null && branch.value !== sandbox.branch);
 
-watch(visible, () => (branch.value = null));
+watch(visible, () => {
+  branch.value = null;
+  dataSet.value = sandbox.data_set;
+});
 
 async function deploy(): Promise<Result<unknown>> {
-  const result = await sandboxesStore.deploy(sandbox.id, isSwitch.value ? (branch.value ?? undefined) : undefined);
+  const result = await sandboxesStore.deploy(sandbox.id, {
+    branch: isSwitch.value ? (branch.value ?? undefined) : undefined,
+    data_set: dataSet.value === sandbox.data_set ? undefined : dataSet.value,
+  });
   if (result.status !== 409) return result;
 
   await sandboxesStore.fetchOne(sandbox.id);
@@ -43,15 +53,19 @@ async function deploy(): Promise<Result<unknown>> {
     :ready="!pickBranch || branch !== null"
     :action="deploy"
   >
-    <BranchSelect v-if="pickBranch" v-model="branch" :input-id="`switch-${sandbox.id}`" :preselected="sandbox.branch" />
+    <template v-if="pickBranch">
+      <BranchSelect v-model="branch" :input-id="`switch-${sandbox.id}`" :preselected="sandbox.branch" />
+      <DataSetSelect v-model="dataSet" :input-id="`switch-data-${sandbox.id}`" />
+    </template>
     <p v-else>
       The sandbox is deployed again from the latest commit of
       <strong class="font-mono wrap-anywhere">{{ sandbox.branch }}</strong
       >.
     </p>
     <Message severity="warn" icon="pi pi-exclamation-triangle" data-testid="data-warning">
-      The sandbox's data will be deleted and it starts clean. Its address stays the same, and it cannot be opened until
-      the deployment ends.
+      The sandbox's data will be deleted and it starts
+      {{ dataSet === null ? 'clean' : `from “${dataSetsStore.titleOf(dataSet)}”` }}. Its address stays the same, and it
+      cannot be opened until the deployment ends.
     </Message>
   </ConfirmDialog>
 </template>
