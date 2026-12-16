@@ -1,0 +1,4 @@
+.DS_Store
+db_data/
+bull_db_data/
+.env
