@@ -47,13 +47,17 @@ The key that reads the repository SHALL be in the sandbox only while a deploymen
 - **THEN** the key is no longer in the sandbox
 
 ### Requirement: Hand over the chosen data set
-The recipe SHALL find the chosen data set in a read-only directory named by `SANDBOX_DATA_DIR`. Without one, the variable
-SHALL not be set.
+The recipe SHALL find each chosen data set in a read-only directory of its name, in the directory `SANDBOX_DATA_DIR`
+names. Without any, the variable SHALL not be set.
 
 #### Scenario: With a data set
 - **WHEN** a sandbox is deployed with a data set
 - **THEN** the recipe can read its files and cannot change them
 
+#### Scenario: With two data sets
+- **WHEN** a sandbox is deployed with two of three data sets
+- **THEN** the recipe can read the files of those two, and does not see the third
+
 #### Scenario: Empty start
 - **WHEN** a sandbox is deployed empty
-- **THEN** the recipe runs as before, without the variable
+- **THEN** the recipe runs without the variable
