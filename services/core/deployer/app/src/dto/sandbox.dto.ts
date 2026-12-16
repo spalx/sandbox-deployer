@@ -8,6 +8,7 @@ export interface SandboxDTO {
   branch: string;
   commit: string | null;
   is_public: boolean;
+  data_set: string | null;
   status: SandboxStatus;
   status_reason: string | null;
   notes: string | null;

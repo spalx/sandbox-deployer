@@ -36,6 +36,12 @@ services:
         bind:
           create_host_path: false
       - type: bind
+        source: ${SANDBOX_DATA_DIR:-/dev/null}
+        target: /data-sets
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
         source: ${SANDBOX_REPO_KEY_FILE:-/dev/null}
         target: /run/secrets/repository-key
         read_only: true

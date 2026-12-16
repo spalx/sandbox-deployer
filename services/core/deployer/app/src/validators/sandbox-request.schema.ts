@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { SLUG_LENGTH } from '@/constants/sandbox.constants';
+import { dataSetNameSchema } from '@/validators/data-set.schema';
 
 const id = z.uuid('id must be a UUID');
 const userId = z.string('A user id is required').min(1, 'A user id is required').max(255, 'The user id is too long');
@@ -22,9 +23,13 @@ export const createSandboxSchema = z.object({
   }),
   branch: branch.optional(),
   is_public: isPublic.default(false),
+  data_set: dataSetNameSchema.nullable().default(null),
 });
 
-export const deploySandboxSchema = sandboxSchema.extend({ branch: branch.optional() });
+export const deploySandboxSchema = sandboxSchema.extend({
+  branch: branch.optional(),
+  data_set: dataSetNameSchema.nullable().optional(),
+});
 
 export const updateSandboxSchema = sandboxSchema.extend({ is_public: isPublic });
 

@@ -30,7 +30,7 @@ jest.mock('@/services/recovery/startup-check.service');
 
 const ACTIONS = [
   ...['getCapacity', 'getBranches', 'getSandboxes', 'getSandbox', 'createSandbox', 'deploySandbox', 'updateSandbox'],
-  ...['destroySandbox', 'destroyUserSandboxes', 'getDeploymentLog', 'checkAccess'],
+  ...['getDataSets', 'destroySandbox', 'destroyUserSandboxes', 'getDeploymentLog', 'checkAccess'],
 ].map((name) => `deployer.${name}`);
 
 function expectInOrder(...mocks: unknown[]): void {

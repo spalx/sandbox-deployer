@@ -50,7 +50,13 @@ describe('signed calls', () => {
 
     const { data } = await call('getSandboxes', { viewer_id: OWNER.id });
 
-    expect(data).toMatchObject({ results: [{ id: created.id, status: 'queued', owner: OWNER, commit: COMMIT }] });
+    expect(data).toMatchObject({
+      results: [{ id: created.id, status: 'queued', owner: OWNER, commit: COMMIT, data_set: null }],
+    });
+  });
+
+  it('should answer that there are no data sets without the setting', async () => {
+    await expect(call('getDataSets', {})).resolves.toMatchObject({ data: { data_sets: [] } });
   });
 
   it('should refuse a call without a signature', async () => {
@@ -70,6 +76,7 @@ describe('signed calls', () => {
     const { id } = data as { id: string };
 
     await expect(statusOf('getSandbox', { id: 'x', viewer_id: 'a' })).resolves.toBe(400);
+    await expect(statusOf('createSandbox', { owner: OWNER, data_set: 'unknown' })).resolves.toBe(400);
     await expect(statusOf('destroySandbox', { id, viewer_id: 'other-1' })).resolves.toBe(403);
     await expect(statusOf('getSandbox', { id: randomUUID(), viewer_id: OWNER.id })).resolves.toBe(404);
     await expect(statusOf('createSandbox', { owner: OWNER, is_public: false })).resolves.toBe(409);

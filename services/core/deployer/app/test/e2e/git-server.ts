@@ -34,13 +34,14 @@ function commitBranch(branch: string, file: string, content: string): void {
   git('commit', '--quiet', '--message', `Change ${file}`);
 }
 
-// Makes the recipe, the key and a repository with one branch for each outcome.
+// Makes the recipe, a data set, the key and a repository with one branch for each outcome.
 export function prepareWorkDir(): string {
   mkdirSync(REPOSITORY, { recursive: true });
   cpSync(join(__dirname, 'recipe'), join(WORK_DIR, 'recipe'), { recursive: true });
   cpSync(RECIPE_EXAMPLE, join(WORK_DIR, 'recipe', 'example.sh'));
   chmodSync(join(WORK_DIR, 'recipe', 'example.sh'), 0o755);
   writeFileSync(GIT_CONFIG_FILE, '');
+  cpSync(join(__dirname, 'data-sets'), join(WORK_DIR, 'data-sets'), { recursive: true });
 
   const key = join(WORK_DIR, 'repository-key');
   execFileSync('ssh-keygen', ['-q', '-t', 'ed25519', '-N', '', '-C', 'deployer', '-f', key]);

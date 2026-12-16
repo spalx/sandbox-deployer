@@ -105,6 +105,7 @@ describe('DockerEngineService', () => {
       cpus: 1.5,
       memoryMb: 4_096,
       recipeDir: '/srv/recipe',
+      dataSetDir: null,
     };
 
     it('should limit it, label it, and put it on its own network and volume', async () => {
@@ -123,6 +124,12 @@ describe('DockerEngineService', () => {
         'type=tmpfs,target=/run/sandbox,tmpfs-size=1048576,tmpfs-mode=0700',
       ]);
       expect(args().at(-1)).toBe('sandbox:test');
+    });
+
+    it('should mount its data set read-only', async () => {
+      await dockerEngine.createContainer({ ...container, dataSetDir: '/srv/data-sets/large-shop' });
+
+      expect(valuesOf('--mount')).toContain('type=bind,source=/srv/data-sets/large-shop,target=/data-set,readonly');
     });
 
     it('should publish no port and take no privileges', async () => {

@@ -26,6 +26,7 @@ describe('loadSandboxSettings', () => {
       repository_url: 'https://git.example.com/team/shop.git',
       repository_credential: null,
       recipe_dir: '/srv/recipe',
+      data_dir: null,
       domain: 'sandboxes.example.com',
       url_scheme: 'https',
       url_port: null,
@@ -47,9 +48,14 @@ describe('loadSandboxSettings', () => {
   });
 
   it('should read the optional settings', () => {
-    const settings = loadSandboxSettings({ ...ENV, SANDBOX_URL_PORT: '8443', SANDBOX_DEPLOY_CONCURRENCY: '2' });
+    const optional = { SANDBOX_URL_PORT: '8443', SANDBOX_DEPLOY_CONCURRENCY: '2', SANDBOX_DATA_DIR: '/srv/data-sets' };
+    const settings = loadSandboxSettings({ ...ENV, ...optional });
 
-    expect(settings).toMatchObject({ url_port: 8443, deploy_concurrency: 2 });
+    expect(settings).toMatchObject({ url_port: 8443, deploy_concurrency: 2, data_dir: '/srv/data-sets' });
+  });
+
+  it('should take an empty SANDBOX_DATA_DIR as no data sets', () => {
+    expect(loadSandboxSettings({ ...ENV, SANDBOX_DATA_DIR: '' }).data_dir).toBeNull();
   });
 
   it.each(Object.keys(ENV))('should name %s when it is missing or blank', (name) => {
@@ -71,6 +77,8 @@ describe('loadSandboxSettings', () => {
     ['SANDBOX_RESERVED_CPUS', '-1', 'must be 0 or more'],
     ['SANDBOX_RECIPE_DIR', 'recipe', 'must be an absolute path'],
     ['SANDBOX_RECIPE_DIR', '/srv/a,readonly=false', 'must not contain a comma'],
+    ['SANDBOX_DATA_DIR', 'data-sets', 'must be an absolute path'],
+    ['SANDBOX_DATA_DIR', '/srv/a,readonly=false', 'must not contain a comma'],
     ['SANDBOX_DOMAIN', 'https://example.com', 'is not a domain name'],
     ['SANDBOX_URL_SCHEME', 'ftp', 'must be http or https'],
     ['SANDBOX_URL_PORT', '70000', 'is not a port'],

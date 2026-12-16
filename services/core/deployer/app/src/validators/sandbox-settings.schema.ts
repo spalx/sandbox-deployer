@@ -17,6 +17,7 @@ const positive = number.pipe(z.number().positive('must be more than 0'));
 const positiveInteger = positive.pipe(z.number().int('must be a whole number'));
 const reserve = number.pipe(z.number().min(0, 'must be 0 or more'));
 const absolutePath = text.startsWith('/', 'must be an absolute path');
+const mountSource = absolutePath.refine((path) => !path.includes(','), 'must not contain a comma');
 
 function credentialKind(keyFile?: string, tokenFile?: string): RepositoryCredentialKind | null {
   if (keyFile) {
@@ -35,7 +36,8 @@ export const sandboxSettingsSchema = z
       ),
     SANDBOX_REPO_KEY_FILE: absolutePath.optional(),
     SANDBOX_REPO_TOKEN_FILE: absolutePath.optional(),
-    SANDBOX_RECIPE_DIR: absolutePath.refine((path) => !path.includes(','), 'must not contain a comma'),
+    SANDBOX_RECIPE_DIR: mountSource,
+    SANDBOX_DATA_DIR: mountSource.optional(),
     SANDBOX_DOMAIN: text.regex(DOMAIN, 'is not a domain name'),
     SANDBOX_URL_SCHEME: text.pipe(z.enum(['http', 'https'], 'must be http or https')),
     SANDBOX_URL_PORT: positiveInteger.pipe(z.number().max(65_535, 'is not a port')).optional(),
@@ -76,6 +78,7 @@ export const sandboxSettingsSchema = z
     repository_url: env.SANDBOX_REPO_URL,
     repository_credential: credentialKind(env.SANDBOX_REPO_KEY_FILE, env.SANDBOX_REPO_TOKEN_FILE),
     recipe_dir: env.SANDBOX_RECIPE_DIR,
+    data_dir: env.SANDBOX_DATA_DIR ?? null,
     domain: env.SANDBOX_DOMAIN,
     url_scheme: env.SANDBOX_URL_SCHEME,
     url_port: env.SANDBOX_URL_PORT ?? null,

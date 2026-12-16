@@ -243,6 +243,14 @@ describe('SandboxWorkspaceService', () => {
       expect(exec.mock.calls[0][2].env).toMatchObject(variable);
     });
 
+    it('should tell it where the data set is', async () => {
+      const withData = buildSandbox({ data_set: 'large-shop' });
+
+      await sandboxWorkspaceService.runRecipe(withData, COMMIT, controller.signal, jest.fn());
+
+      expect(exec.mock.calls[0][2].env).toMatchObject({ SANDBOX_DATA_DIR: '/data-set' });
+    });
+
     it('should report the status it ended with', async () => {
       exec.mockRejectedValueOnce(new CommandFailedError('The recipe', 3, 'long output'));
 

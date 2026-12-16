@@ -1,9 +1,11 @@
+import dataSetService from '@/services/data-set/data-set.service';
 import dockerEngine from '@/services/docker/docker-engine.service';
 import sandboxImageService from '@/services/docker/sandbox-image.service';
 import reverseProxyService from '@/services/proxy/reverse-proxy.service';
 import { buildSandbox, SANDBOX_ID } from '../../../test/factories/sandbox.factory';
 import sandboxResourceService from './sandbox-resource.service';
 
+jest.mock('@/services/data-set/data-set.service');
 jest.mock('@/services/docker/docker-engine.service');
 jest.mock('@/services/proxy/reverse-proxy.service');
 jest.mock('@/services/docker/sandbox-image.service', () => ({ __esModule: true, default: { ensure: jest.fn() } }));
@@ -19,6 +21,7 @@ function order(...mocks: jest.Mock[]): number[] {
 describe('SandboxResourceService', () => {
   beforeEach(() => {
     engine.getNetworkContainers.mockResolvedValue([]);
+    jest.mocked(dataSetService.resolveDirectory).mockResolvedValue(null);
   });
 
   describe('create', () => {
@@ -35,6 +38,7 @@ describe('SandboxResourceService', () => {
           cpus: 2,
           memoryMb: 4_096,
           recipeDir: '/srv/recipe',
+          dataSetDir: null,
         },
         signal
       );
@@ -50,6 +54,23 @@ describe('SandboxResourceService', () => {
         reverseProxyService.connect as jest.Mock
       );
       expect(steps).toEqual([...steps].sort((a, b) => a - b));
+    });
+
+    it("should mount the sandbox's data set", async () => {
+      jest.mocked(dataSetService.resolveDirectory).mockResolvedValue('/srv/data-sets/large-shop');
+
+      await sandboxResourceService.create(buildSandbox({ data_set: 'large-shop' }), signal);
+
+      expect(dataSetService.resolveDirectory).toHaveBeenCalledWith('large-shop');
+      expect(engine.createContainer.mock.calls[0][0].dataSetDir).toBe('/srv/data-sets/large-shop');
+    });
+
+    it('should create nothing when the data set was removed while the deployment waited', async () => {
+      const error = new Error('There is no data set named large-shop');
+      jest.mocked(dataSetService.resolveDirectory).mockRejectedValue(error);
+
+      await expect(sandboxResourceService.create(buildSandbox({ data_set: 'large-shop' }), signal)).rejects.toBe(error);
+      expect(engine.createContainer).not.toHaveBeenCalled();
     });
   });
 
