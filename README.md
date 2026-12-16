@@ -40,8 +40,28 @@ Cloudflare, and a Mailgun account for the sign-in codes.
 | `SANDBOX_BRANCH`, `SANDBOX_COMMIT` | What is being deployed |
 | `SANDBOX_URL`, `SANDBOX_HOST` | The sandbox's address |
 | `SANDBOX_HTTP_PORT` | The port to serve on |
+| `SANDBOX_DATA_DIR` | The chosen data set, read-only. Not set when the sandbox starts empty |
 | `SANDBOX_NOTES_FILE` | A file whose text the dashboard shows, such as how to sign in |
 | `SANDBOX_GIT_KEY_FILE` or `SANDBOX_GIT_TOKEN_FILE` | The repository's credential, there only while the recipe runs |
+
+## Data sets
+
+A sandbox starts empty unless the server has data sets to choose from, such as a large database to test a slow query on.
+Set `SANDBOX_DATA_DIR` in `env/deployer/.env` to a directory on the server that holds one directory for each data set:
+
+```
+/srv/data-sets/
+└── large-shop/        up to 50 lowercase letters, digits and hyphens
+    ├── about.json     {"title": "Large shop", "description": "A year of orders"}
+    └── ...            whatever your recipe loads, such as a dump or a ready database volume
+```
+
+The dashboard then offers each one by its title. A data set added later appears without a restart; one without a valid
+`about.json` is left out, with a warning in the deployer's log. The recipe copies or restores what it needs from
+`SANDBOX_DATA_DIR` into the sandbox, so each deployment starts on the same data again.
+
+- **Size:** the data a recipe loads counts towards the sandbox's `SANDBOX_DISK_GB`, so leave room for it.
+- **Personal data:** mask real personal data before you put it there. Everyone who can deploy can read it.
 
 ## Continuous integration
 
