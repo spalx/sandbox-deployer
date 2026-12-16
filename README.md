@@ -65,8 +65,3 @@ there, is left out with a warning in the deployer's log. The recipe copies or re
 
 - **Size:** the data a recipe loads counts towards the sandbox's `SANDBOX_DISK_GB`, so leave room for it.
 - **Personal data:** mask real personal data before you put it there. Everyone who can deploy can read it.
-
-## Continuous integration
-
-Set the repository secret `FORBIDDEN_NAMES` to a regular expression of names that must never appear here, such as your
-product's. CI fails without it.
