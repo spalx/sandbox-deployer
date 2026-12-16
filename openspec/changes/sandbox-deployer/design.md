@@ -89,6 +89,77 @@ removed in a `finally`. Output is stored in parts, with the values of known secr
 A switch is the same job on the existing sandbox. Branch names come from `git ls-remote` and are passed as arguments,
 never through a shell.
 
+### 9. Contract between the parts
+
+**Deployer actions**, signed HTTP, accepted from `api-gateway` only. Service name `deployer`, port 3080. Errors keep
+their status: 400 invalid, 403 not the owner, 404 unknown or not visible, 409 wrong state or no free spot.
+
+| Action | Data | Answer |
+|---|---|---|
+| `deployer.getCapacity` | `{}` | `Capacity` |
+| `deployer.getBranches` | `{}` | `{ default_branch, branches: [{ name, commit }] }` |
+| `deployer.getSandboxes` | `{ viewer_id }` | `{ results: Sandbox[] }`: own and visible ones, newest first |
+| `deployer.getSandbox` | `{ id, viewer_id }` | `Sandbox` |
+| `deployer.createSandbox` | `{ owner: { id, name }, branch?, is_public }` | `Sandbox` |
+| `deployer.deploySandbox` | `{ id, viewer_id, branch? }` | `Sandbox`; without a branch, the current one at its latest commit |
+| `deployer.updateSandbox` | `{ id, viewer_id, is_public }` | `Sandbox` |
+| `deployer.destroySandbox` | `{ id, viewer_id }` | `Sandbox`, now `destroying` |
+| `deployer.destroyUserSandboxes` | `{ owner_id }` | `{ count }` |
+| `deployer.getDeploymentLog` | `{ id, viewer_id, after? }` | `{ deployment_id, parts: [{ sequence, text }] }`, the latest deployment |
+| `deployer.checkAccess` | `{ slug, viewer_id }` | `{ allowed, sandbox_id }`; allowed only when running and visible to the viewer |
+
+```ts
+type SandboxStatus = 'queued' | 'deploying' | 'running' | 'failed' | 'destroying';
+interface Sandbox {
+  id: string; slug: string; url: string; owner: { id: string; name: string };
+  branch: string; commit: string | null; is_public: boolean; status: SandboxStatus;
+  status_reason: string | null; notes: string | null; created_at: string; updated_at: string;
+}
+interface Capacity {
+  total: number; used: number; free: number; maximum: number;
+  limited_by: 'maximum' | 'cpu' | 'memory' | 'disk';
+  per_sandbox: { cpus: number; memory_mb: number; disk_gb: number };
+}
+```
+
+**Deployer broadcasts**, Kafka, one topic per action, read by `api-gateway`:
+`deployer.didChangeSandbox` `{ sandbox: Sandbox }`,
+`deployer.didRemoveSandbox` `{ id, owner_id, is_public }`,
+`deployer.didChangeCapacity` `Capacity`,
+`deployer.didAppendLog` `{ sandbox_id, owner_id, is_public, deployment_id, sequence, text }`.
+
+**Gateway API**, under `/api/v1`, bearer token unless noted:
+
+| Endpoint | Body | Answer |
+|---|---|---|
+| `POST /auth/authenticate` (public) | `{ identity }` | a challenge id string |
+| `POST /auth/token` (public) | `{ challenge_id, mfa_code }` | `{ access_token }`, refresh token as an HTTP-only cookie |
+| `POST /auth/refresh`, `DELETE /auth/token` (cookie) | | `{ access_token }`, empty |
+| `GET /me` | | `{ id, name, email, is_admin }` |
+| `GET /capacity`, `GET /branches` | | as above |
+| `GET /sandboxes`, `GET /sandboxes/:id` | | `{ results: SandboxView[] }`, `SandboxView` |
+| `POST /sandboxes` | `{ branch?, is_public? }` | 201 `SandboxView` |
+| `PUT /sandboxes/:id` | `{ is_public }` | `SandboxView` |
+| `POST /sandboxes/:id/deployments` | `{ branch? }` | 202 `SandboxView` |
+| `DELETE /sandboxes/:id` | | 202 `SandboxView` |
+| `GET /sandboxes/:id/log?after=` | | as above |
+| `POST /sandboxes/:id/tickets` | | 201 `{ url }`, `<sandbox url>/__sandbox/enter?ticket=<ticket>` |
+| `GET /users`, `POST /users`, `DELETE /users/:id` (administrators) | `{ email, name, is_admin }` | `{ results: User[] }`, 201 `User`, 204 |
+
+`SandboxView` is `Sandbox` plus `is_owner: boolean`. Errors are `{ message }` with the status.
+
+**Proxy endpoints** of the gateway, outside `/api`, never routed from the API's own address:
+`GET /internal/sandbox-access/check` reads the cookie `sandbox_pass` and the header `X-Sandbox-Slug`, and answers 204 or
+401. `GET /internal/sandbox-access/enter?ticket=` sets the cookie (HTTP-only, Secure when the address is https,
+SameSite=Lax, host only, 8 hours) and redirects to `/`. A bad ticket redirects to the dashboard.
+
+**Sockets**, on the API's address, handshake `auth: { token }`. The gateway sends `sandbox.changed` `SandboxView`,
+`sandbox.removed` `{ id }`, `capacity.changed` `Capacity` and `sandbox.log` `{ sandbox_id, deployment_id, sequence, text }`.
+When a visible sandbox becomes private, other users get `sandbox.removed`.
+
+The gateway holds its own copy of the deployer's types and a small client for its actions. Moving them to a package of
+their own, as the other services do, is left until a second service needs them.
+
 ## Risks / Trade-offs
 
 - [The deployer holds the Docker socket, which equals root on the host] → It has no public route, accepts only calls
