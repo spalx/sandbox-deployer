@@ -108,6 +108,11 @@ export class FakeServices {
         answer(() => ({ default_branch: 'main', branches: [{ name: 'main', commit: '0123abc' }] }))
       );
     jest
+      .spyOn(deployerService, 'getDataSets')
+      .mockImplementation(() =>
+        answer(() => ({ data_sets: [{ name: 'large-shop', title: 'Large shop', description: 'A year of orders' }] }))
+      );
+    jest
       .spyOn(deployerService, 'getSandboxes')
       .mockImplementation((viewerId) =>
         answer(() => this.sandboxes.filter((sandbox) => sandbox.is_public || sandbox.owner.id === viewerId))
@@ -115,7 +120,7 @@ export class FakeServices {
     jest
       .spyOn(deployerService, 'getSandbox')
       .mockImplementation((id, viewerId) => answer(() => this.visible(id, viewerId)));
-    jest.spyOn(deployerService, 'createSandbox').mockImplementation(({ owner, branch, is_public }) =>
+    jest.spyOn(deployerService, 'createSandbox').mockImplementation(({ owner, branch, is_public, data_set = null }) =>
       answer(() => {
         if (this.freeSpots === 0) {
           throw new DeployerRefusalError(409, 'No spot is free');
@@ -127,6 +132,7 @@ export class FakeServices {
           owner,
           branch: branch ?? 'main',
           is_public,
+          data_set,
           status: 'queued',
         });
         this.sandboxes.push(sandbox);
@@ -138,13 +144,17 @@ export class FakeServices {
       .mockImplementation((id, viewerId, isPublic) =>
         answer(() => Object.assign(this.owned(id, viewerId), { is_public: isPublic }))
       );
-    jest.spyOn(deployerService, 'deploySandbox').mockImplementation((id, viewerId, branch) =>
+    jest.spyOn(deployerService, 'deploySandbox').mockImplementation((id, viewerId, { branch, data_set }) =>
       answer(() => {
         const sandbox = this.owned(id, viewerId);
         if (!['running', 'failed'].includes(sandbox.status)) {
           throw new DeployerRefusalError(409, 'A deployment is in progress');
         }
-        return Object.assign(sandbox, { status: 'queued', branch: branch ?? sandbox.branch });
+        return Object.assign(sandbox, {
+          status: 'queued',
+          branch: branch ?? sandbox.branch,
+          data_set: data_set === undefined ? sandbox.data_set : data_set,
+        });
       })
     );
     jest

@@ -51,6 +51,7 @@ describe('HTTP app', () => {
   it.each<[string, string, object | undefined, () => jest.Mock, unknown[], number, unknown]>([
     ['GET', '/capacity', undefined, () => jest.mocked(sandboxService.getCapacity), [], 200, buildCapacity()],
     ['GET', '/branches', undefined, () => jest.mocked(sandboxService.getBranches), [], 200, { branches: [] }],
+    ['GET', '/data-sets', undefined, () => jest.mocked(sandboxService.getDataSets), [], 200, { data_sets: [] }],
     ['GET', `/sandboxes/${ID}`, undefined, () => jest.mocked(sandboxService.get), [ID, admin], 200, view],
     [
       'POST',
@@ -75,7 +76,7 @@ describe('HTTP app', () => {
       `/sandboxes/${ID}/deployments`,
       undefined,
       () => jest.mocked(sandboxService.deploy),
-      [ID, admin, undefined],
+      [ID, admin, {}],
       202,
       view,
     ],

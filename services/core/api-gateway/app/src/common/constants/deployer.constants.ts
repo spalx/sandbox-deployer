@@ -3,6 +3,7 @@ export const DEPLOYER_SERVICE_NAME = 'deployer';
 export enum DeployerAction {
   GetCapacity = 'deployer.getCapacity',
   GetBranches = 'deployer.getBranches',
+  GetDataSets = 'deployer.getDataSets',
   GetSandboxes = 'deployer.getSandboxes',
   GetSandbox = 'deployer.getSandbox',
   CreateSandbox = 'deployer.createSandbox',

@@ -20,6 +20,10 @@ class SandboxController {
     res.json(await sandboxService.getBranches());
   }
 
+  async getDataSets(_req: Request, res: Response): Promise<void> {
+    res.json(await sandboxService.getDataSets());
+  }
+
   async list(req: Request, res: Response): Promise<void> {
     res.json({ results: await sandboxService.list(currentUser(req)) });
   }
@@ -42,8 +46,8 @@ class SandboxController {
 
   async deploy(req: Request, res: Response): Promise<void> {
     const { id } = SandboxIdSchema.parse(req.params);
-    const { branch } = DeploySandboxSchema.parse(req.body ?? {});
-    res.status(HttpStatus.ACCEPTED).json(await sandboxService.deploy(id, currentUser(req), branch));
+    const data = DeploySandboxSchema.parse(req.body ?? {});
+    res.status(HttpStatus.ACCEPTED).json(await sandboxService.deploy(id, currentUser(req), data));
   }
 
   async destroy(req: Request, res: Response): Promise<void> {

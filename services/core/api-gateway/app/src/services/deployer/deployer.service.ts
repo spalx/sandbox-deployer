@@ -20,7 +20,14 @@ import {
 import { DeployerRefusalError } from '@/common/errors/deployer-refusal.error';
 import { ServiceUnavailableError } from '@/common/errors/service-unavailable.error';
 import httpTransport from '@/common/http-transport';
-import { Branches, CreateSandboxInput, DeploymentLog, SandboxAccess } from '@/interfaces/deployer.interface';
+import {
+  Branches,
+  CreateSandboxInput,
+  DataSets,
+  DeploymentLog,
+  DeploySandboxInput,
+  SandboxAccess,
+} from '@/interfaces/deployer.interface';
 import { Capacity, Sandbox } from '@/interfaces/sandbox.interface';
 
 type SendBreaker = CircuitBreaker<[CorrelatedMessage, Record<string, unknown>], CorrelatedMessage>;
@@ -61,6 +68,10 @@ export class DeployerService extends TransportAwareService implements IAppPkg {
     return this.send(DeployerAction.GetBranches, {});
   }
 
+  getDataSets(): Promise<DataSets> {
+    return this.send(DeployerAction.GetDataSets, {});
+  }
+
   async getSandboxes(viewerId: string): Promise<Sandbox[]> {
     const { results } = await this.send<{ results: Sandbox[] }>(DeployerAction.GetSandboxes, { viewer_id: viewerId });
     return results;
@@ -74,8 +85,8 @@ export class DeployerService extends TransportAwareService implements IAppPkg {
     return this.send(DeployerAction.CreateSandbox, data);
   }
 
-  deploySandbox(id: string, viewerId: string, branch?: string): Promise<Sandbox> {
-    return this.send(DeployerAction.DeploySandbox, { id, viewer_id: viewerId, branch });
+  deploySandbox(id: string, viewerId: string, data: DeploySandboxInput): Promise<Sandbox> {
+    return this.send(DeployerAction.DeploySandbox, { ...data, id, viewer_id: viewerId });
   }
 
   updateSandbox(id: string, viewerId: string, isPublic: boolean): Promise<Sandbox> {

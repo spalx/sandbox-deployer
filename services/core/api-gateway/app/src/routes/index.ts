@@ -16,6 +16,7 @@ router.use(requireAuth);
 router.get('/me', (req, res) => userController.getMe(req, res));
 router.get('/capacity', (req, res) => sandboxController.getCapacity(req, res));
 router.get('/branches', (req, res) => sandboxController.getBranches(req, res));
+router.get('/data-sets', (req, res) => sandboxController.getDataSets(req, res));
 router.use('/sandboxes', sandboxRoutes);
 router.use('/users', userRoutes);
 
