@@ -14,16 +14,19 @@ interface IOption {
 
 interface Props {
   inputId: string;
+  // Shows the choice without any data set too, for a sandbox whose own was removed and can only start empty.
+  isAlwaysShown?: boolean;
 }
 
 const EMPTY: IOption = { name: null, title: 'Empty' };
 
-const { inputId } = defineProps<Props>();
+const { inputId, isAlwaysShown = false } = defineProps<Props>();
 const dataSet = defineModel<string | null>({ required: true });
 
 const dataSetsStore = useDataSetsStore();
 
 const options = computed<IOption[]>(() => [EMPTY, ...dataSetsStore.dataSets]);
+const isShown = computed(() => isAlwaysShown || dataSetsStore.dataSets.length > 0);
 // The option itself, as Select shows its placeholder for a value of null.
 const chosen = computed({
   get: () => options.value.find(({ name }) => name === dataSet.value) ?? null,
@@ -34,8 +37,8 @@ onMounted(() => dataSetsStore.fetch());
 </script>
 
 <template>
-  <div v-if="dataSetsStore.dataSets.length || dataSetsStore.error">
-    <template v-if="dataSetsStore.dataSets.length">
+  <div v-if="isShown || dataSetsStore.error">
+    <template v-if="isShown">
       <label :id="`${inputId}-label`" :for="inputId" class="mb-1.5 block font-medium">Starting data</label>
       <Select
         v-model="chosen"
@@ -63,7 +66,7 @@ onMounted(() => dataSetsStore.fetch());
       v-if="dataSetsStore.error"
       severity="warn"
       icon="pi pi-exclamation-triangle"
-      :class="{ 'mt-2': dataSetsStore.dataSets.length }"
+      :class="{ 'mt-2': isShown }"
       data-testid="data-sets-error"
     >
       The data sets were not loaded. {{ dataSetsStore.error }}

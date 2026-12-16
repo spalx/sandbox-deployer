@@ -33,7 +33,8 @@ redeployment that does not name another fails with 400 too.
   `POST /api/v1/sandboxes/:id/deployments` pass `data_set` on.
 
 ### 5. Dashboard
-Both dialogs show a "Starting data" choice only when there are data sets: "Empty" and each title, with its description
+Both dialogs show a "Starting data" choice only when there are data sets, or when the sandbox to switch has one, so it
+can go back to an empty start after its data set was removed: "Empty" and each title, with its description
 below the chosen one. The deploy dialog starts at "Empty", the switch dialog at the sandbox's own. The list and the
 details show the title of a sandbox's data set. If the list of data sets cannot be loaded, deploying empty still works.
 

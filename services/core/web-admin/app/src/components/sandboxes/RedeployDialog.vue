@@ -55,7 +55,11 @@ async function deploy(): Promise<Result<unknown>> {
   >
     <template v-if="pickBranch">
       <BranchSelect v-model="branch" :input-id="`switch-${sandbox.id}`" :preselected="sandbox.branch" />
-      <DataSetSelect v-model="dataSet" :input-id="`switch-data-${sandbox.id}`" />
+      <DataSetSelect
+        v-model="dataSet"
+        :input-id="`switch-data-${sandbox.id}`"
+        :is-always-shown="sandbox.data_set !== null"
+      />
     </template>
     <p v-else>
       The sandbox is deployed again from the latest commit of

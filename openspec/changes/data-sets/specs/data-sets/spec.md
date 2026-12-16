@@ -33,3 +33,7 @@ owner chooses another one or an empty start. An unknown data set SHALL be refuse
 #### Scenario: A removed data set
 - **WHEN** a sandbox's data set is no longer on the server and the owner redeploys without choosing another
 - **THEN** the request is refused with status 400 and the sandbox keeps running
+
+#### Scenario: The last data set is removed
+- **WHEN** a sandbox's data set was the only one and is no longer on the server
+- **THEN** the switch dialog still lets the owner choose an empty start

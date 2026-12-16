@@ -226,6 +226,16 @@ describe("Change the data of one's own sandbox", () => {
     cy.get(byTestId('confirm')).click();
     cy.wait('@again').its('request.body').should('deep.equal', { data_set: 'small-shop' });
   });
+
+  it('can start empty when the last data set was removed', () => {
+    serverHas([]);
+    chooseAction('Switch branch');
+    cy.get(byTestId('data-set-select')).should('contain.text', 'Pick the starting data');
+    pickData('Empty');
+    cy.get(byTestId('confirm')).should('be.enabled').click();
+
+    cy.wait('@deploy').its('request.body').should('deep.equal', { data_set: null });
+  });
 });
 
 describe('A failed deployment', () => {
