@@ -1,0 +1,86 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/instrument-sans/wght.css';
+@import '@fontsource/commit-mono/latin-400.css';
+@import '@fontsource/commit-mono/latin-700.css';
+
+/* Colour is kept for state. Everything else is ink on paper, and the accent marks what is yours to press. */
+@theme {
+  --color-*: initial;
+
+  --color-canvas: light-dark(#f2f5f5, #0d1719);
+  --color-panel: light-dark(#ffffff, #142225);
+  --color-sunken: light-dark(#e9eeee, #0a1315);
+  --color-line: light-dark(#d6dfdf, #27393d);
+  --color-edge: light-dark(#788b8f, #64808a);
+
+  --color-scrim: rgb(6 18 21 / 0.55);
+
+  --color-ink: light-dark(#13262b, #e4eeef);
+  --color-ink-soft: light-dark(#4a5f65, #9db3b8);
+
+  --color-accent: light-dark(#0f4c5c, #7cc4cf);
+  --color-accent-hover: light-dark(#0a3743, #9bd7df);
+  --color-accent-mid: light-dark(#6d949e, #467884);
+  --color-accent-soft: light-dark(#dceaed, #1c3a41);
+  --color-on-accent: light-dark(#ffffff, #06262d);
+
+  --color-good: light-dark(#17794a, #5fcb90);
+  --color-busy: light-dark(#1f5fbf, #84b2f6);
+  --color-bad: light-dark(#b3261e, #f5938a);
+  --color-bad-hover: light-dark(#8f1c16, #f9b3ac);
+  --color-bad-soft: light-dark(#fbebe9, #3a1d1c);
+  --color-on-bad: light-dark(#ffffff, #3b0906);
+  --color-warn: light-dark(#8a5300, #ecb95b);
+  --color-warn-soft: light-dark(#fbf0da, #33270f);
+
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Commit Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-size: 0.9375rem;
+  }
+
+  h1 {
+    @apply text-2xl font-semibold tracking-tight text-balance;
+  }
+
+  h2 {
+    @apply text-base font-semibold;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-busy);
+    outline-offset: 2px;
+  }
+}
+
+/* PrimeVue hides these with the styles the unstyled mode leaves out. */
+.p-hidden-accessible {
+  @apply sr-only;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

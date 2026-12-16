@@ -31,15 +31,15 @@
 
 ## 5. Dashboard
 
-- [ ] 5.1 Add sign-in and the signed-in layout, and verify the sign-in workflow in Cypress
-- [ ] 5.2 Add the spots summary and sandbox list with live updates, and verify full, empty, loading and error states
-- [ ] 5.3 Add the deploy dialog with branch and visibility, and verify the button is disabled when no spot is free
-- [ ] 5.4 Add open, switch, visibility, log, notes and destroy, and verify others' sandboxes offer only open
-- [ ] 5.5 Add user management for administrators, and verify members do not see it
+- [x] 5.1 Add sign-in and the signed-in layout, and verify the sign-in workflow in Cypress
+- [x] 5.2 Add the spots summary and sandbox list with live updates, and verify full, empty, loading and error states
+- [x] 5.3 Add the deploy dialog with branch and visibility, and verify the button is disabled when no spot is free
+- [x] 5.4 Add open, switch, visibility, log, notes and destroy, and verify others' sandboxes offer only open
+- [x] 5.5 Add user management for administrators, and verify members do not see it
 
 ## 6. Reverse proxy
 
-- [ ] 6.1 Route the dashboard, the API and the sandbox addresses with the pass check, and verify web sockets work and a request without a pass never reaches a sandbox
+- [x] 6.1 Route the dashboard, the API and the sandbox addresses with the pass check, and verify web sockets work and a request without a pass never reaches a sandbox
 
 ## 7. Whole system
 

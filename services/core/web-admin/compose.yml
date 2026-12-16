@@ -1,0 +1,28 @@
+services:
+  web-admin:
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options:
+        max-size: 50m
+        max-file: "3"
+    build:
+      context: .
+      target: production
+    env_file:
+      - .env
+    networks:
+      - edge-network
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5174/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 1s
+    restart: unless-stopped
+
+networks:
+  edge-network:
+    name: sandbox-deployer-edge-network
+    external: true

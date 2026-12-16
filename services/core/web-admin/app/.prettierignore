@@ -1,0 +1,4 @@
+pnpm-lock.yaml
+dist
+dist-e2e
+coverage
