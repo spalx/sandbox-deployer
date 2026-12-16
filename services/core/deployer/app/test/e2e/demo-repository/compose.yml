@@ -5,11 +5,12 @@ services:
     command:
       - sh
       - -c
-      - mkdir -p /www && cp /site/index.html /www/ && echo started >> /data/starts && cp /data/starts /www/ && exec httpd -f -p 80 -h /www
+      - mkdir -p /www && cp /site/index.html /settings.html /www/ && echo started >> /data/starts && cp /data/starts /www/ && exec httpd -f -p 80 -h /www
     ports:
       - ${SANDBOX_HTTP_PORT}:80
     volumes:
       - ./site:/site:ro
+      - ./settings.html:/settings.html:ro
       - data:/data
     restart: always
 

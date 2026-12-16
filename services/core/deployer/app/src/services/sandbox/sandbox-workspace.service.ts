@@ -33,6 +33,7 @@ const REMOVE_PREVIOUS_SCRIPT = [
   'docker ps --all --quiet | xargs -r docker rm --force --volumes',
   'docker volume ls --quiet | xargs -r docker volume rm --force',
   'docker network prune --force',
+  'rm -rf "$1"',
 ].join('\n');
 
 // What happens inside a sandbox's container.
@@ -44,9 +45,11 @@ class SandboxWorkspaceService {
     }
   }
 
-  // Containers with a restart policy come back with the volume they are kept on. Images and build cache stay.
+  // Containers with a restart policy come back with the volume they are kept on, before the repository does, so Docker
+  // makes empty directories in place of the files they mount from it. Images and build cache stay.
   async removePrevious(sandbox: SandboxEntity, signal: AbortSignal): Promise<void> {
-    await dockerEngine.exec(sandboxName(sandbox.slug), ['sh', '-c', REMOVE_PREVIOUS_SCRIPT], {
+    const command = ['sh', '-c', REMOVE_PREVIOUS_SCRIPT, 'remove', SANDBOX_REPOSITORY_DIR];
+    await dockerEngine.exec(sandboxName(sandbox.slug), command, {
       label: 'Removing the previous containers and data',
       signal,
     });

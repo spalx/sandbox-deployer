@@ -78,10 +78,12 @@ describe('SandboxWorkspaceService', () => {
     });
   });
 
-  it('should remove the previous containers, volumes and networks, and keep the images', async () => {
+  it('should remove the previous containers, volumes, networks and files, and keep the images', async () => {
     await sandboxWorkspaceService.removePrevious(sandbox, controller.signal);
 
-    const [[, , script]] = commands();
+    const [[, , script, , directory]] = commands();
+    expect(directory).toBe('/workspace/repo');
+    expect(script.indexOf('rm -rf "$1"')).toBeGreaterThan(script.indexOf('docker rm --force --volumes'));
     expect(script).toContain('docker rm --force --volumes');
     expect(script).toContain('docker volume rm --force');
     expect(script).toContain('docker network prune --force');

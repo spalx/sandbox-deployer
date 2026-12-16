@@ -82,8 +82,8 @@ sandbox networks from reaching the host and the cloud's metadata address.
 
 ### 8. Deployment steps
 One queue job per deployment, one at a time by default, since builds use the most CPU:
-create the container → wait for its engine → copy the key in → fetch the branch → remove the previous containers and
-volumes, keeping images and build cache → run the recipe → remove the key → wait for the web port → running. The key is
+create the container → wait for its engine → remove the previous containers, volumes and files, keeping images and build
+cache → copy the key in → fetch the branch → run the recipe → remove the key → wait for the web port → running. The key is
 removed in a `finally`. Output is stored in parts, with the values of known secrets replaced.
 
 A switch is the same job on the existing sandbox. Branch names come from `git ls-remote` and are passed as arguments,

@@ -28,7 +28,9 @@ services:
       retries: 3
       start_period: 30s
       start_interval: 1s
-    restart: unless-stopped
+    # Docker takes any signal sent to a container, so also that reload, for a manual stop, after which unless-stopped would
+    # leave the proxy down when the server restarts.
+    restart: always
 
 networks:
   edge-network:

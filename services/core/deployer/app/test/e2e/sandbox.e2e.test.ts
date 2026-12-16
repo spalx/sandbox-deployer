@@ -212,6 +212,7 @@ describe('a sandbox on a real Docker engine', () => {
     await expect(read(sandbox)).resolves.toMatchObject({ status: 'running', branch: 'feature/next' });
     await expect(open(sandbox)).resolves.toBe('the next branch');
     await expect(open(sandbox, '/starts')).resolves.toBe('started');
+    await expect(open(sandbox, '/settings.html')).resolves.toBe('the next branch');
     expect(await logOf(sandbox)).not.toContain('Pulling fs layer');
 
     // Reconnects a recreated proxy

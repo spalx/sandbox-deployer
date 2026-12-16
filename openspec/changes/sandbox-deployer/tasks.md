@@ -45,4 +45,4 @@
 
 - [x] 7.1 Run the stack locally with a small demo repository and walk through deploy, open, switch, share and destroy in a browser
 - [x] 7.2 On the server, verify a sandbox cannot reach a neighbour, the platform, the host or the metadata address
-- [ ] 7.3 On the server, deploy the real repository with its recipe, measure its CPU, memory and disk, and set the limits from it
+- [x] 7.3 On the server, deploy the real repository with its recipe, measure its CPU, memory and disk, and set the limits from it

@@ -43,7 +43,7 @@ incompatible. The user SHALL be told this before confirming.
 
 #### Scenario: Switch to another branch
 - **WHEN** the owner confirms a switch
-- **THEN** the sandbox is redeployed on the new branch with clean data at the same address
+- **THEN** the sandbox is redeployed on the new branch with clean data and files at the same address
 
 #### Scenario: Switch while deploying
 - **WHEN** a switch is asked for while the sandbox is queued, deploying or destroying
@@ -74,9 +74,13 @@ user. The owner SHALL be able to change the visibility later.
 - **THEN** visible sandboxes of others appear with their owner's name and an open button, without switch or destroy
 
 ### Requirement: Survive a restart
-Sandboxes SHALL keep running when the deployer restarts. A deployment interrupted by a restart SHALL end as failed
-rather than stay in progress.
+Sandboxes SHALL keep running when the deployer restarts, and SHALL come back with the platform when the server restarts.
+A deployment interrupted by a restart SHALL end as failed rather than stay in progress.
 
 #### Scenario: Deployer restarts mid-deployment
 - **WHEN** the deployer stops during a deployment and starts again
 - **THEN** that sandbox is failed and can be retried, and running sandboxes are unaffected
+
+#### Scenario: Server restarts
+- **WHEN** the server restarts while sandboxes are running, also after access to one was withdrawn
+- **THEN** the dashboard and every running sandbox can be opened again without anyone starting them

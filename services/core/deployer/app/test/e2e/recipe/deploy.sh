@@ -13,4 +13,7 @@ if [ -f recipe-hangs ]; then
   sleep 600
 fi
 
+# A file git does not track, which the compose file mounts.
+cp site/index.html settings.html
+
 exec /recipe/example.sh
