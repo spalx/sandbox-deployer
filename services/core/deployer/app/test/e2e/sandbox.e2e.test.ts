@@ -11,7 +11,7 @@ import { UNPRIVILEGED_RUNTIME } from '@/constants/docker.constants';
 import { SandboxStatus } from '@/constants/sandbox.constants';
 import { RepositoryCredentialKind } from '@/constants/repository.constants';
 import {
-  SANDBOX_DATA_SET_DIR,
+  SANDBOX_DATA_SETS_DIR,
   SANDBOX_KEY_FILE,
   SANDBOX_KNOWN_HOSTS_FILE,
   SANDBOX_SECRETS_DIR,
@@ -55,7 +55,7 @@ describe('a sandbox on a real Docker engine', () => {
   }
 
   async function create(branch?: string): Promise<SandboxDTO> {
-    const sandbox = await sandboxService.create({ owner: OWNER, branch, is_public: false, data_set: null });
+    const sandbox = await sandboxService.create({ owner: OWNER, branch, is_public: false, data_sets: [] });
     created.push(sandbox);
     // The server joins the sandbox's network as soon as it exists, long before the branch is fetched.
     await waitUntil(() => docker('network', 'ls', '--quiet', '--filter', `name=${nameOf(sandbox)}`) !== '', MINUTE_MS);
@@ -217,14 +217,18 @@ describe('a sandbox on a real Docker engine', () => {
     await expect(open(sandbox, '/starts')).resolves.toBe('started');
     await expect(open(sandbox, '/settings.html')).resolves.toBe('the next branch');
     expect(await logOf(sandbox)).not.toContain('Pulling fs layer');
-    expect(() => docker('exec', nameOf(sandbox), 'test', '-e', SANDBOX_DATA_SET_DIR)).toThrow();
+    expect(() => docker('exec', nameOf(sandbox), 'test', '-e', SANDBOX_DATA_SETS_DIR)).toThrow();
 
-    // Starts on a data set, which its recipe reads and nothing in it can change
-    await sandboxService.deploy({ id: sandbox.id, viewer_id: OWNER.id, data_set: 'demo' });
+    // Starts on two of the data sets, which its recipe reads and nothing in it can change
+    await sandboxService.deploy({ id: sandbox.id, viewer_id: OWNER.id, data_sets: ['demo', 'reviews'] });
     await job;
-    await expect(read(sandbox)).resolves.toMatchObject({ status: 'running', branch: 'feature/next', data_set: 'demo' });
-    await expect(open(sandbox, '/settings.html')).resolves.toBe('the demo data');
-    expect(() => docker('exec', nameOf(sandbox), 'rm', `${SANDBOX_DATA_SET_DIR}/page.html`)).toThrow(
+    await expect(read(sandbox)).resolves.toMatchObject({
+      status: 'running',
+      branch: 'feature/next',
+      data_sets: ['demo', 'reviews'],
+    });
+    await expect(open(sandbox, '/settings.html')).resolves.toBe('the demo data\nthe reviews');
+    expect(() => docker('exec', nameOf(sandbox), 'rm', `${SANDBOX_DATA_SETS_DIR}/demo/page.html`)).toThrow(
       'Read-only file system'
     );
     expect(readdirSync(join(DATA_SETS_DIR, 'demo')).sort()).toEqual(['about.json', 'page.html']);
@@ -232,10 +236,10 @@ describe('a sandbox on a real Docker engine', () => {
     // Goes on running when a redeployment is refused because its data set was removed
     renameSync(join(DATA_SETS_DIR, 'demo'), join(WORK_DIR, 'removed'));
     await expect(sandboxService.deploy({ id: sandbox.id, viewer_id: OWNER.id })).rejects.toMatchObject({ code: 400 });
-    await expect(open(sandbox, '/settings.html')).resolves.toBe('the demo data');
-    await sandboxService.deploy({ id: sandbox.id, viewer_id: OWNER.id, data_set: null });
+    await expect(open(sandbox, '/settings.html')).resolves.toBe('the demo data\nthe reviews');
+    await sandboxService.deploy({ id: sandbox.id, viewer_id: OWNER.id, data_sets: [] });
     await job;
-    await expect(read(sandbox)).resolves.toMatchObject({ status: 'running', data_set: null });
+    await expect(read(sandbox)).resolves.toMatchObject({ status: 'running', data_sets: [] });
     await expect(open(sandbox, '/settings.html')).resolves.toBe('the next branch');
 
     // Reconnects a recreated proxy

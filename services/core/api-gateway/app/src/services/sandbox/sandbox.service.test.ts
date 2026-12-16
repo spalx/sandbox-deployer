@@ -23,7 +23,9 @@ describe('SandboxService', () => {
 
   it('should pass on the capacity, the branches, the data sets and the log', async () => {
     const branches = { default_branch: 'main', branches: [] };
-    const dataSets = { data_sets: [{ name: 'large-shop', title: 'Large shop', description: 'A year of orders' }] };
+    const dataSets = {
+      data_sets: [{ name: 'large-shop', title: 'Large shop', description: 'A year of orders', requires: [] }],
+    };
     const log = { deployment_id: 'd', parts: [] };
     jest.mocked(deployerService.getCapacity).mockResolvedValue(buildCapacity());
     jest.mocked(deployerService.getBranches).mockResolvedValue(branches);
@@ -49,12 +51,12 @@ describe('SandboxService', () => {
   it('should deploy in the name of the user', async () => {
     jest.mocked(deployerService.createSandbox).mockResolvedValue(sandbox);
 
-    expect(await sandboxService.create({ is_public: false, data_set: 'large-shop' }, user)).toEqual(view);
+    expect(await sandboxService.create({ is_public: false, data_sets: ['large-shop'] }, user)).toEqual(view);
     expect(deployerService.createSandbox).toHaveBeenCalledWith({
       owner: { id: user.id, name: user.name },
       branch: undefined,
       is_public: false,
-      data_set: 'large-shop',
+      data_sets: ['large-shop'],
     });
   });
 
@@ -63,11 +65,11 @@ describe('SandboxService', () => {
     jest.mocked(deployerService.updateSandbox).mockResolvedValue(sandbox);
     jest.mocked(deployerService.destroySandbox).mockResolvedValue(sandbox);
 
-    await sandboxService.deploy(sandbox.id, user, { branch: 'next', data_set: null });
+    await sandboxService.deploy(sandbox.id, user, { branch: 'next', data_sets: [] });
     await sandboxService.changeVisibility(sandbox.id, user, true);
     await sandboxService.destroy(sandbox.id, user);
 
-    expect(deployerService.deploySandbox).toHaveBeenCalledWith(sandbox.id, user.id, { branch: 'next', data_set: null });
+    expect(deployerService.deploySandbox).toHaveBeenCalledWith(sandbox.id, user.id, { branch: 'next', data_sets: [] });
     expect(sandboxAccessService.forget).toHaveBeenCalledTimes(3);
     expect(jest.mocked(auditLogService.record).mock.calls.map(([entry]) => entry.action)).toEqual([
       'sandbox.switch',

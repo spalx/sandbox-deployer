@@ -34,7 +34,7 @@ function commitBranch(branch: string, file: string, content: string): void {
   git('commit', '--quiet', '--message', `Change ${file}`);
 }
 
-// Makes the recipe, a data set, the key and a repository with one branch for each outcome.
+// Makes the recipe, the data sets, the key and a repository with one branch for each outcome.
 export function prepareWorkDir(): string {
   mkdirSync(REPOSITORY, { recursive: true });
   cpSync(join(__dirname, 'recipe'), join(WORK_DIR, 'recipe'), { recursive: true });

@@ -16,7 +16,7 @@ export function buildSandbox(changes: Partial<SandboxEntity> = {}): SandboxEntit
     branch: 'main',
     commit: COMMIT,
     is_public: false,
-    data_set: null,
+    data_sets: [],
     status: SandboxStatus.Running,
     status_reason: null,
     notes: null,

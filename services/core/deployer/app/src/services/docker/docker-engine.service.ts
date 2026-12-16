@@ -9,7 +9,7 @@ import {
   STOP_TIMEOUT_SECONDS,
 } from '@/constants/docker.constants';
 import {
-  SANDBOX_DATA_SET_DIR,
+  SANDBOX_DATA_SETS_DIR,
   SANDBOX_DOCKER_DIR,
   SANDBOX_RECIPE_DIR,
   SANDBOX_SECRETS_DIR,
@@ -80,9 +80,10 @@ class DockerEngineService {
       ['--log-driver', 'json-file', '--log-opt', 'max-size=10m', '--log-opt', 'max-file=3'],
       ['--mount', `type=volume,source=${container.name},target=${SANDBOX_DOCKER_DIR}`],
       ['--mount', `type=bind,source=${container.recipeDir},target=${SANDBOX_RECIPE_DIR},readonly`],
-      container.dataSetDir === null
-        ? []
-        : ['--mount', `type=bind,source=${container.dataSetDir},target=${SANDBOX_DATA_SET_DIR},readonly`],
+      container.dataSets.flatMap(({ name, directory }) => [
+        '--mount',
+        `type=bind,source=${directory},target=${SANDBOX_DATA_SETS_DIR}/${name},readonly`,
+      ]),
       ['--mount', `type=tmpfs,target=${SANDBOX_SECRETS_DIR},tmpfs-size=1048576,tmpfs-mode=0700`],
       [container.image],
     ];

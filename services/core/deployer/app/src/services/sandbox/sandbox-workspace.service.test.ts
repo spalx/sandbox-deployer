@@ -243,12 +243,12 @@ describe('SandboxWorkspaceService', () => {
       expect(exec.mock.calls[0][2].env).toMatchObject(variable);
     });
 
-    it('should tell it where the data set is', async () => {
-      const withData = buildSandbox({ data_set: 'large-shop' });
+    it('should tell it where the data sets are', async () => {
+      const withData = buildSandbox({ data_sets: ['large-shop'] });
 
       await sandboxWorkspaceService.runRecipe(withData, COMMIT, controller.signal, jest.fn());
 
-      expect(exec.mock.calls[0][2].env).toMatchObject({ SANDBOX_DATA_DIR: '/data-set' });
+      expect(exec.mock.calls[0][2].env).toMatchObject({ SANDBOX_DATA_DIR: '/data-sets' });
     });
 
     it('should report the status it ended with', async () => {

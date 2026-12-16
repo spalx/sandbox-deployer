@@ -82,7 +82,7 @@ describe('events on a real Kafka', () => {
       branch: 'main',
       commit: COMMIT,
       is_public: false,
-      data_set: null,
+      data_sets: [],
     });
     if (!queued) {
       throw new Error('No spot was free');

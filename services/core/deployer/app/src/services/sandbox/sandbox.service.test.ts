@@ -61,7 +61,7 @@ describe('SandboxService', () => {
   });
 
   describe('create', () => {
-    const input = { owner: { id: 'owner-1', name: 'Example Owner' }, is_public: false, data_set: null };
+    const input = { owner: { id: 'owner-1', name: 'Example Owner' }, is_public: false, data_sets: [] };
 
     it('should take a spot, queue the deployment and announce both', async () => {
       const created = await sandboxService.create(input);
@@ -89,16 +89,16 @@ describe('SandboxService', () => {
     });
 
     it('should start on the data set it is given', async () => {
-      await sandboxService.create({ ...input, data_set: 'large-shop' });
+      await sandboxService.create({ ...input, data_sets: ['large-shop'] });
 
-      expect(dataSetService.resolveDirectory).toHaveBeenCalledWith('large-shop');
-      expect(repository.createWithin).toHaveBeenCalledWith(3, expect.objectContaining({ data_set: 'large-shop' }));
+      expect(dataSetService.resolve).toHaveBeenCalledWith(['large-shop']);
+      expect(repository.createWithin).toHaveBeenCalledWith(3, expect.objectContaining({ data_sets: ['large-shop'] }));
     });
 
     it('should take no spot for a data set that does not exist', async () => {
-      jest.mocked(dataSetService.resolveDirectory).mockRejectedValue(NO_DATA_SET);
+      jest.mocked(dataSetService.resolve).mockRejectedValue(NO_DATA_SET);
 
-      await expect(sandboxService.create({ ...input, data_set: 'large-shop' })).rejects.toBe(NO_DATA_SET);
+      await expect(sandboxService.create({ ...input, data_sets: ['large-shop'] })).rejects.toBe(NO_DATA_SET);
       expect(repository.createWithin).not.toHaveBeenCalled();
     });
 
@@ -126,25 +126,25 @@ describe('SandboxService', () => {
       await sandboxService.deploy({ ...OWNER, branch: 'next' });
 
       expect(gitService.resolveBranch).toHaveBeenCalledWith('next');
-      expect(repository.queueDeployment).toHaveBeenCalledWith(SANDBOX_ID, 'next', COMMIT, null);
+      expect(repository.queueDeployment).toHaveBeenCalledWith(SANDBOX_ID, 'next', COMMIT, []);
     });
 
     it.each([
-      ['keep its data set', undefined, 'large-shop'],
-      ['change to another data set', 'small-shop', 'small-shop'],
-      ['change to an empty start', null, null],
+      ['keep its data sets', undefined, ['large-shop']],
+      ['change to other data sets', ['small-shop', 'reviews'], ['small-shop', 'reviews']],
+      ['change to an empty start', [], []],
     ])('should %s', async (_name, given, expected) => {
-      repository.findById.mockResolvedValue(buildSandbox({ data_set: 'large-shop' }));
+      repository.findById.mockResolvedValue(buildSandbox({ data_sets: ['large-shop'] }));
 
-      await sandboxService.deploy({ ...OWNER, data_set: given });
+      await sandboxService.deploy({ ...OWNER, data_sets: given });
 
-      expect(dataSetService.resolveDirectory).toHaveBeenCalledWith(expected);
+      expect(dataSetService.resolve).toHaveBeenCalledWith(expected);
       expect(repository.queueDeployment).toHaveBeenCalledWith(SANDBOX_ID, 'main', COMMIT, expected);
     });
 
     it('should leave the sandbox as it is when its data set was removed', async () => {
-      repository.findById.mockResolvedValue(buildSandbox({ data_set: 'large-shop' }));
-      jest.mocked(dataSetService.resolveDirectory).mockRejectedValue(NO_DATA_SET);
+      repository.findById.mockResolvedValue(buildSandbox({ data_sets: ['large-shop'] }));
+      jest.mocked(dataSetService.resolve).mockRejectedValue(NO_DATA_SET);
 
       await expect(sandboxService.deploy(OWNER)).rejects.toBe(NO_DATA_SET);
       expect(repository.queueDeployment).not.toHaveBeenCalled();

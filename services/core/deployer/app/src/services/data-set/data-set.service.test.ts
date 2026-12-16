@@ -51,8 +51,8 @@ describe('DataSetService', () => {
       await writeFile(join(DATA_SETS_DIR, 'readme.txt'), 'text');
 
       await expect(dataSetService.getDataSets()).resolves.toEqual([
-        { name: 'small-shop', ...SMALL },
-        { name: 'large-shop', ...LARGE },
+        { name: 'small-shop', ...SMALL, requires: [] },
+        { name: 'large-shop', ...LARGE, requires: [] },
       ]);
       expect(logger.warn).not.toHaveBeenCalled();
     });
@@ -69,17 +69,46 @@ describe('DataSetService', () => {
       ['has one that is not JSON', 'broken', '{'],
       ['has one without a description', 'broken', JSON.stringify({ title: 'Broken' })],
       ['has one with a blank title', 'broken', JSON.stringify({ title: ' ', description: 'Broken' })],
+      ['needs something that is not a name', 'broken', JSON.stringify({ ...SMALL, requires: ['../recipe'] })],
+      ['needs one that does not exist', 'broken', JSON.stringify({ ...SMALL, requires: ['large-shop', 'typo'] })],
       ['has a name that is not allowed', 'Broken_1', JSON.stringify(SMALL)],
       ['has a name that is too long', 'x'.repeat(51), JSON.stringify(SMALL)],
     ])('should leave out a directory that %s, with a warning', async (_name, directory, about) => {
       await add('large-shop', JSON.stringify(LARGE));
       await add(directory, about);
 
-      await expect(dataSetService.getDataSets()).resolves.toEqual([{ name: 'large-shop', ...LARGE }]);
+      await expect(dataSetService.getDataSets()).resolves.toEqual([{ name: 'large-shop', ...LARGE, requires: [] }]);
       expect(logger.warn).toHaveBeenCalledTimes(1);
       expect(logger.warn).toHaveBeenCalledWith('A data set is left out', {
         directory,
         error: expect.any(String),
+      });
+    });
+
+    it('should offer those that need nothing first', async () => {
+      await add(
+        'reviews',
+        JSON.stringify({ title: 'A lot of reviews', description: 'Text', requires: ['large-shop'] })
+      );
+      await add('large-shop', JSON.stringify(LARGE));
+
+      const dataSets = await dataSetService.getDataSets();
+
+      expect(dataSets.map(({ name, requires }) => [name, requires])).toEqual([
+        ['large-shop', []],
+        ['reviews', ['large-shop']],
+      ]);
+    });
+
+    it('should leave out one that needs one that was left out', async () => {
+      await add('large-shop', '{');
+      await add('reviews', JSON.stringify({ ...SMALL, requires: ['large-shop'] }));
+      await add('ratings', JSON.stringify({ ...SMALL, requires: ['reviews'] }));
+
+      await expect(dataSetService.getDataSets()).resolves.toEqual([]);
+      expect(logger.warn).toHaveBeenCalledWith('A data set is left out', {
+        directory: 'ratings',
+        error: 'It needs reviews',
       });
     });
 
@@ -94,32 +123,36 @@ describe('DataSetService', () => {
     });
   });
 
-  describe('resolveDirectory', () => {
-    it('should give the path on the server', async () => {
+  describe('resolve', () => {
+    beforeEach(async () => {
       await add('large-shop', JSON.stringify(LARGE));
+      await add('reviews', JSON.stringify({ ...SMALL, requires: ['large-shop'] }));
+    });
 
-      await expect(dataSetService.resolveDirectory('large-shop')).resolves.toBe('/srv/data-sets/large-shop');
+    it('should give where each is on the server', async () => {
+      await expect(dataSetService.resolve(['reviews', 'large-shop'])).resolves.toEqual([
+        { name: 'reviews', directory: '/srv/data-sets/reviews' },
+        { name: 'large-shop', directory: '/srv/data-sets/large-shop' },
+      ]);
     });
 
     it('should give none for an empty start, without reading the data sets', async () => {
       await rm(DATA_SETS_DIR, { recursive: true });
 
-      await expect(dataSetService.resolveDirectory(null)).resolves.toBeNull();
+      await expect(dataSetService.resolve([])).resolves.toEqual([]);
     });
 
-    it('should refuse an unknown one with 400', async () => {
-      await add('large-shop', JSON.stringify(LARGE));
-
-      await expect(dataSetService.resolveDirectory('typo')).rejects.toMatchObject({
-        code: 400,
-        message: 'There is no data set named typo',
-      });
+    it.each([
+      ['an unknown one', ['large-shop', 'typo'], 'There is no data set named typo'],
+      ['one without what it needs', ['reviews'], 'The data set reviews needs large-shop'],
+    ])('should refuse %s with 400', async (_name, names, message) => {
+      await expect(dataSetService.resolve(names)).rejects.toMatchObject({ code: 400, message });
     });
 
     it('should refuse any with 400 without the setting', async () => {
       settings.data_dir = null;
 
-      await expect(dataSetService.resolveDirectory('large-shop')).rejects.toMatchObject({ code: 400 });
+      await expect(dataSetService.resolve(['large-shop'])).rejects.toMatchObject({ code: 400 });
     });
   });
 });

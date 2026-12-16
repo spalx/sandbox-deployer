@@ -12,7 +12,7 @@ async function create(ownerId = 'owner-1', isPublic = false): Promise<QueuedDepl
     branch: 'main',
     commit: COMMIT,
     is_public: isPublic,
-    data_set: null,
+    data_sets: [],
   });
   if (!queued) {
     throw new Error('No spot was free');
@@ -59,7 +59,7 @@ describe('SandboxRepository - createWithin', () => {
       branch: 'main',
       commit: COMMIT,
       is_public: false,
-      data_set: null,
+      data_sets: [],
     };
 
     const results = await Promise.all(Array.from({ length: 8 }, () => sandboxRepository.createWithin(1, input)));
@@ -74,7 +74,7 @@ describe('SandboxRepository - createWithin', () => {
       branch: 'main',
       commit: COMMIT,
       is_public: false,
-      data_set: null,
+      data_sets: [],
     };
 
     const results = await Promise.all(Array.from({ length: 8 }, () => sandboxRepository.createWithin(3, input)));
@@ -93,7 +93,7 @@ describe('SandboxRepository - createWithin', () => {
         branch: 'main',
         commit: COMMIT,
         is_public: false,
-        data_set: null,
+        data_sets: [],
       })
     ).resolves.toBeNull();
   });
@@ -130,7 +130,7 @@ describe('SandboxRepository - states', () => {
     const { sandbox } = await createRunning();
 
     const queued = await Promise.all(
-      ['a', 'b'].map((name) => sandboxRepository.queueDeployment(sandbox.id, name, 'c', null))
+      ['a', 'b'].map((name) => sandboxRepository.queueDeployment(sandbox.id, name, 'c', []))
     );
 
     expect(queued.filter(Boolean)).toHaveLength(1);
@@ -138,19 +138,19 @@ describe('SandboxRepository - states', () => {
     await expect(deploymentsOf(sandbox.id)).resolves.toHaveLength(2);
   });
 
-  it('should keep the data set it is given, and empty it again', async () => {
+  it('should keep the data sets it is given, and empty it again', async () => {
     const input = { owner: { id: 'owner-1', name: 'Example Owner' }, branch: 'main', commit: COMMIT, is_public: false };
-    const queued = await sandboxRepository.createWithin(1, { ...input, data_set: 'large-shop' });
+    const queued = await sandboxRepository.createWithin(1, { ...input, data_sets: ['large-shop'] });
     const id = queued?.sandbox.id ?? '';
-    await expect(sandboxRepository.findById(id)).resolves.toMatchObject({ data_set: 'large-shop' });
+    await expect(sandboxRepository.findById(id)).resolves.toMatchObject({ data_sets: ['large-shop'] });
 
     await sandboxRepository.failDeployment(id, 'status 3');
-    await sandboxRepository.queueDeployment(id, 'main', COMMIT, 'small-shop');
-    await expect(sandboxRepository.findById(id)).resolves.toMatchObject({ data_set: 'small-shop' });
+    await sandboxRepository.queueDeployment(id, 'main', COMMIT, ['small-shop', 'reviews']);
+    await expect(sandboxRepository.findById(id)).resolves.toMatchObject({ data_sets: ['small-shop', 'reviews'] });
 
     await sandboxRepository.failDeployment(id, 'status 3');
-    await sandboxRepository.queueDeployment(id, 'main', COMMIT, null);
-    await expect(sandboxRepository.findById(id)).resolves.toMatchObject({ data_set: null });
+    await sandboxRepository.queueDeployment(id, 'main', COMMIT, []);
+    await expect(sandboxRepository.findById(id)).resolves.toMatchObject({ data_sets: [] });
   });
 
   it('should record why a deployment failed, and allow another', async () => {
@@ -162,7 +162,7 @@ describe('SandboxRepository - states', () => {
       status_reason: 'status 3',
     });
     await expect(deploymentsOf(sandbox.id)).resolves.toMatchObject([{ status: 'failed', status_reason: 'status 3' }]);
-    await expect(sandboxRepository.queueDeployment(sandbox.id, 'main', COMMIT, null)).resolves.not.toBeNull();
+    await expect(sandboxRepository.queueDeployment(sandbox.id, 'main', COMMIT, [])).resolves.not.toBeNull();
   });
 
   it('should let nothing bring back a sandbox that is being destroyed', async () => {
@@ -173,7 +173,7 @@ describe('SandboxRepository - states', () => {
     await expect(sandboxRepository.startDestroying(sandbox.id)).resolves.toBeNull();
     await expect(sandboxRepository.setVisibility(sandbox.id, true)).resolves.toBeNull();
     await expect(sandboxRepository.setCommit(sandbox.id, deployment.id, 'abc')).resolves.toBeNull();
-    await expect(sandboxRepository.queueDeployment(sandbox.id, 'main', COMMIT, null)).resolves.toBeNull();
+    await expect(sandboxRepository.queueDeployment(sandbox.id, 'main', COMMIT, [])).resolves.toBeNull();
     await expect(
       sandboxRepository.completeDeployment(sandbox.id, deployment.id, { commit: 'abc', notes: null })
     ).resolves.toBeNull();
@@ -236,7 +236,7 @@ describe('DeploymentLogRepository', () => {
   it('should read the latest deployment, from the part after the given one', async () => {
     const { sandbox, deployment } = await createRunning();
     await deploymentLogRepository.append(deployment.id, [{ sequence: 1, text: 'old' }]);
-    const next = await sandboxRepository.queueDeployment(sandbox.id, 'next', COMMIT, null);
+    const next = await sandboxRepository.queueDeployment(sandbox.id, 'next', COMMIT, []);
     const id = next?.deployment.id ?? '';
     await deploymentLogRepository.append(id, [
       { sequence: 1, text: 'a' },

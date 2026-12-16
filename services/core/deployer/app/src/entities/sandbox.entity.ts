@@ -28,8 +28,8 @@ export default class SandboxEntity extends BaseEntity {
   @Column({ type: 'boolean', default: false })
   is_public!: boolean;
 
-  @Column({ type: 'varchar', length: 50, nullable: true })
-  data_set!: string | null;
+  @Column({ type: 'varchar', length: 50, array: true, default: [] })
+  data_sets!: string[];
 
   @Column({ type: 'varchar' })
   status!: SandboxStatus;
@@ -60,7 +60,7 @@ export default class SandboxEntity extends BaseEntity {
       branch: this.branch,
       commit: this.commit,
       is_public: this.is_public,
-      data_set: this.data_set,
+      data_sets: this.data_sets,
       status: this.status,
       status_reason: this.status_reason,
       notes: this.notes,

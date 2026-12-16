@@ -2,7 +2,7 @@ import { buildSandbox, COMMIT, SANDBOX_ID } from '../../test/factories/sandbox.f
 
 describe('SandboxEntity', () => {
   it('should be output as the contract describes', () => {
-    expect(buildSandbox({ notes: 'Sign in as demo', data_set: 'large-shop' }).output()).toEqual({
+    expect(buildSandbox({ notes: 'Sign in as demo', data_sets: ['large-shop'] }).output()).toEqual({
       id: SANDBOX_ID,
       slug: 'abcd1234',
       url: 'https://sbx-abcd1234.sandboxes.example.com',
@@ -10,7 +10,7 @@ describe('SandboxEntity', () => {
       branch: 'main',
       commit: COMMIT,
       is_public: false,
-      data_set: 'large-shop',
+      data_sets: ['large-shop'],
       status: 'running',
       status_reason: null,
       notes: 'Sign in as demo',

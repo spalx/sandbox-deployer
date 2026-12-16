@@ -8,6 +8,7 @@ import sandboxConfig from '@/config/sandbox.config';
 import { DATA_SETS_DIR } from '@/constants/container-path.constants';
 import { DATA_SET_ABOUT_FILE } from '@/constants/data-set.constants';
 import { DataSetDTO } from '@/dto/data-set.dto';
+import { DataSetMount } from '@/interfaces/docker.interface';
 import { dataSetAboutSchema, dataSetNameSchema } from '@/validators/data-set.schema';
 
 class DataSetService {
@@ -18,21 +19,41 @@ class DataSetService {
     }
 
     const dataSets = await Promise.all((await this.listDirectories()).map((name) => this.read(name)));
-    return dataSets.filter((dataSet) => dataSet !== null).sort((a, b) => a.title.localeCompare(b.title));
+    return this.withoutUnmetNeeds(dataSets.filter((dataSet) => dataSet !== null)).sort(
+      (a, b) => Number(a.requires.length > 0) - Number(b.requires.length > 0) || a.title.localeCompare(b.title)
+    );
   }
 
-  // Where a data set is on the server. Refuses one that is not offered.
-  async resolveDirectory(name: string | null): Promise<string | null> {
-    if (name === null) {
-      return null;
+  // Where the data sets are on the server. Refuses one that is not offered, or that needs one that is not among them.
+  async resolve(names: string[]): Promise<DataSetMount[]> {
+    if (!names.length) {
+      return [];
     }
 
     const dataDir = sandboxConfig.data_dir;
-    const isOffered = (await this.getDataSets()).some((dataSet) => dataSet.name === name);
-    if (dataDir === null || !isOffered) {
-      throw new BadRequestError(`There is no data set named ${name}`);
+    const offered = await this.getDataSets();
+    return names.map((name) => {
+      const dataSet = offered.find((candidate) => candidate.name === name);
+      if (dataDir === null || !dataSet) {
+        throw new BadRequestError(`There is no data set named ${name}`);
+      }
+      const missing = dataSet.requires.find((required) => !names.includes(required));
+      if (missing !== undefined) {
+        throw new BadRequestError(`The data set ${name} needs ${missing}`);
+      }
+      return { name, directory: join(dataDir, name) };
+    });
+  }
+
+  private withoutUnmetNeeds(dataSets: DataSetDTO[]): DataSetDTO[] {
+    const names = new Set(dataSets.map(({ name }) => name));
+    const isMet = ({ requires }: DataSetDTO): boolean => requires.every((required) => names.has(required));
+    const unmet = dataSets.filter((dataSet) => !isMet(dataSet));
+    for (const { name, requires } of unmet) {
+      logger.warn('A data set is left out', { directory: name, error: `It needs ${requires.join(', ')}` });
     }
-    return join(dataDir, name);
+    // Leaving one out can leave another without what it needs.
+    return unmet.length ? this.withoutUnmetNeeds(dataSets.filter(isMet)) : dataSets;
   }
 
   private async listDirectories(): Promise<string[]> {

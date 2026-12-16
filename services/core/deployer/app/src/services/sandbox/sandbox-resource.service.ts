@@ -13,7 +13,7 @@ class SandboxResourceService {
   // and files, yet with its images and build cache.
   async create(sandbox: SandboxEntity, signal: AbortSignal): Promise<void> {
     const name = sandboxName(sandbox.slug);
-    const dataSetDir = await dataSetService.resolveDirectory(sandbox.data_set);
+    const dataSets = await dataSetService.resolve(sandbox.data_sets);
     await sandboxImageService.ensure();
 
     await dockerEngine.removeContainer(name);
@@ -29,7 +29,7 @@ class SandboxResourceService {
         cpus: sandboxConfig.cpus,
         memoryMb: sandboxConfig.memory_mb,
         recipeDir: sandboxConfig.recipe_dir,
-        dataSetDir,
+        dataSets,
       },
       signal
     );
