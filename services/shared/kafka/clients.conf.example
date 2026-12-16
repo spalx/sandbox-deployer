@@ -1,0 +1,11 @@
+# Kafka's clients: who may sign in, and which topics each may write and read. Applied on every start
+# by kafka-start.sh; users, permissions and missing topics follow this file.
+#
+# name      password                            writes                           reads                  describes
+# A topic list is comma-separated, or - for none. A client with reads consumes as <name>-group.
+# describes is optional: all lets a client describe every topic and consumer group, and read none, as a
+# consumer-lag exporter needs; - or nothing gives no more than the other columns.
+# Passwords: at least 8 letters, digits, '.', '_' or '-'. Generate real ones: openssl rand -hex 24
+orders      example-kafka-password-orders       orders.didPlaceOrder             -
+notifier    example-kafka-password-notifier     notifier.dead-letter             orders.didPlaceOrder
+kafka-exporter example-kafka-password-exporter  -                                -                      all
