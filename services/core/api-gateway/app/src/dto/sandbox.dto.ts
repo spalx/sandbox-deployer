@@ -1,0 +1,28 @@
+import { z } from 'zod';
+
+// A leading hyphen would read as an option on a command line.
+const BranchSchema = z
+  .string('The branch must be text')
+  .max(255, 'The branch name is too long')
+  .regex(/^(?!-)[^\s\p{Cc}]+$/u, 'The branch name is not valid');
+
+const VisibilitySchema = z.boolean('is_public must be true or false');
+
+export const SandboxIdSchema = z.object({
+  id: z.string().regex(/^[A-Za-z0-9-]{1,64}$/, 'The sandbox id is not valid'),
+});
+
+export const CreateSandboxSchema = z.object({
+  branch: BranchSchema.optional(),
+  is_public: VisibilitySchema.default(false),
+});
+
+export const DeploySandboxSchema = z.object({ branch: BranchSchema.optional() });
+
+export const UpdateSandboxSchema = z.object({ is_public: VisibilitySchema });
+
+export const DeploymentLogQuerySchema = z.object({
+  after: z.coerce.number('after must be a number').int('after must be a whole number').min(0).optional(),
+});
+
+export type CreateSandboxDTO = z.infer<typeof CreateSandboxSchema>;

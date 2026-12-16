@@ -1,7 +1,7 @@
 ## 1. Repository
 
-- [ ] 1.1 Add the folder layout, run scripts, env examples and CI, and verify `scripts/run-all.sh` refuses to start with a missing setting and names it
-- [ ] 1.2 Vendor `service-discovery`, `kafka`, `iam`, `email-delivery` and `audit-log` as subtrees, and verify each becomes healthy with the example settings
+- [x] 1.1 Add the folder layout, run scripts, env examples and CI, and verify `scripts/run-all.sh` refuses to start with a missing setting and names it
+- [x] 1.2 Vendor `service-discovery`, `kafka`, `iam`, `email-delivery` and `audit-log` as subtrees, and verify each becomes healthy with the example settings
 - [ ] 1.3 Add a CI check that fails on a product or company name, and verify it fails on a planted one
 
 ## 2. Deployer: data and capacity
@@ -23,11 +23,11 @@
 
 ## 4. API gateway
 
-- [ ] 4.1 Add sign-in by emailed code, refresh, sign-out and rate limits, and verify known and unknown addresses get the same answer
-- [ ] 4.2 Seed the roles and first administrator and add user management, and verify a member is refused
-- [ ] 4.3 Add the sandbox, branch and capacity endpoints, and verify tests for owner, other user, private and visible
-- [ ] 4.4 Add tickets, passes and the proxy's check, and verify a used ticket, a foreign pass and a withdrawn visibility are refused
-- [ ] 4.5 Send updates to the sockets of users who may see the sandbox, and verify another user gets nothing of a private one
+- [x] 4.1 Add sign-in by emailed code, refresh, sign-out and rate limits, and verify known and unknown addresses get the same answer
+- [x] 4.2 Seed the roles and first administrator and add user management, and verify a member is refused
+- [x] 4.3 Add the sandbox, branch and capacity endpoints, and verify tests for owner, other user, private and visible
+- [x] 4.4 Add tickets, passes and the proxy's check, and verify a used ticket, a foreign pass and a withdrawn visibility are refused
+- [x] 4.5 Send updates to the sockets of users who may see the sandbox, and verify another user gets nothing of a private one
 
 ## 5. Dashboard
 

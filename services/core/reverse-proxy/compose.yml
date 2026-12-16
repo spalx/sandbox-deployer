@@ -2,6 +2,8 @@ services:
   reverse-proxy:
     mem_limit: 256m
     image: nginx:1.31.8
+    # A reload closes open web sockets too, so withdrawn access ends: the deployer asks for one with SIGHUP.
+    command: ["nginx", "-g", "daemon off; worker_shutdown_timeout 15s;"]
     logging:
       driver: json-file
       options:

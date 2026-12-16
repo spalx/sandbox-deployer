@@ -1,0 +1,18 @@
+minimumReleaseAgeExclude:
+  - '@spalx/app-life-cycle-pkg'
+  - '@spalx/audit-log-pkg'
+  - '@spalx/common-loggers-pkg'
+  - '@spalx/email-delivery-pkg'
+  - '@spalx/http-transport-adapter'
+  - '@spalx/iam-pkg'
+  - '@spalx/kafka-transport-adapter'
+  - '@spalx/rest-pkg'
+  - '@spalx/service-discovery-pkg'
+  - '@spalx/telemetry-pkg'
+  - '@spalx/transport-pkg'
+allowBuilds:
+  '@parcel/watcher': false
+  cpu-features: false
+  protobufjs: false
+  ssh2: false
+  unrs-resolver: false
