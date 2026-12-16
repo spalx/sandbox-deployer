@@ -1,0 +1,92 @@
+# Docker keeps at most three 50 MB files of a container's output, then deletes the oldest, so logs can't fill the disk.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 50m
+    max-file: "3"
+
+services:
+  kafka:
+    logging: *logging
+    mem_limit: 3g
+    image: apache/kafka:4.3.2
+    env_file:
+      - .env
+    command: ["/bin/bash", "/kafka-start.sh"]
+    networks:
+      - kafka-network
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+      - ./kafka-start.sh:/kafka-start.sh:ro
+      - ./dead-letters.sh:/dead-letters.sh:ro
+      - ./clients.conf:/etc/kafka/clients.conf:ro
+    healthcheck:
+      # The broker answering on its local listener, and clients.conf applied since the container started: until
+      # then a service could connect before its user, permissions or topics exist. Starting a JVM is slow, so
+      # this runs less often than the other checks, and a fresh volume's topics take a while to create.
+      test:
+        - CMD-SHELL
+        - test -f /tmp/clients-applied && /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9093 >/dev/null
+      interval: 30s
+      timeout: 20s
+      retries: 3
+      start_period: 300s
+      start_interval: 5s
+    restart: unless-stopped
+
+  register-kafka:
+    logging: *logging
+    mem_limit: 256m
+    build: .
+    environment:
+      # Signs its calls to service discovery; compose reads it from this directory's .env.
+      TRANSPORT_PRIVATE_KEY: ${TRANSPORT_PRIVATE_KEY:?TRANSPORT_PRIVATE_KEY is not set in .env}
+    networks:
+      - kafka-network
+    depends_on:
+      # Services find Kafka through service discovery, so it is registered only once it knows its clients.
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      # register-kafka.sh keeps this file only while its latest registration or heartbeat succeeded.
+      test: ["CMD", "test", "-f", "/tmp/registered"]
+      interval: 10s
+      timeout: 5s
+      retries: 1
+      start_period: 60s
+      start_interval: 2s
+    restart: unless-stopped
+
+  # Consumer lag and broker health, for Prometheus. It signs in as the kafka-exporter client, which describes every
+  # topic and consumer group and reads none.
+  kafka-exporter:
+    logging: *logging
+    mem_limit: 64m
+    image: danielqsj/kafka-exporter:v1.12.0
+    entrypoint: ["/bin/sh", "/kafka-exporter-start.sh"]
+    environment:
+      # The kafka-exporter client's password in clients.conf; compose reads it from this directory's .env.
+      KAFKA_EXPORTER_PASSWORD: ${KAFKA_EXPORTER_PASSWORD:?KAFKA_EXPORTER_PASSWORD is not set in .env}
+    volumes:
+      - ./kafka-exporter-start.sh:/kafka-exporter-start.sh:ro
+    networks:
+      - kafka-network
+    depends_on:
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      # Answers without asking the broker, so a broker outage shows as kafka_brokers 0, not a restart loop.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9308/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
+    restart: unless-stopped
+
+networks:
+  kafka-network:
+    driver: bridge
+
+volumes:
+  kafka-data:
