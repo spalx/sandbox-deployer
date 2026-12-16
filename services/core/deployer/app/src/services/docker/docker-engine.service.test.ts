@@ -105,7 +105,7 @@ describe('DockerEngineService', () => {
       cpus: 1.5,
       memoryMb: 4_096,
       recipeDir: '/srv/recipe',
-      dataSetDir: null,
+      dataSets: [],
     };
 
     it('should limit it, label it, and put it on its own network and volume', async () => {
@@ -126,10 +126,21 @@ describe('DockerEngineService', () => {
       expect(args().at(-1)).toBe('sandbox:test');
     });
 
-    it('should mount its data set read-only', async () => {
-      await dockerEngine.createContainer({ ...container, dataSetDir: '/srv/data-sets/large-shop' });
+    it('should mount its data sets read-only', async () => {
+      await dockerEngine.createContainer({
+        ...container,
+        dataSets: [
+          { name: 'large-shop', directory: '/srv/data-sets/large-shop' },
+          { name: 'reviews', directory: '/srv/data-sets/reviews' },
+        ],
+      });
 
-      expect(valuesOf('--mount')).toContain('type=bind,source=/srv/data-sets/large-shop,target=/data-set,readonly');
+      expect(valuesOf('--mount')).toEqual(
+        expect.arrayContaining([
+          'type=bind,source=/srv/data-sets/large-shop,target=/data-sets/large-shop,readonly',
+          'type=bind,source=/srv/data-sets/reviews,target=/data-sets/reviews,readonly',
+        ])
+      );
     });
 
     it('should publish no port and take no privileges', async () => {

@@ -31,8 +31,8 @@ describe('DeployerService', () => {
     ['getSandbox', (client) => client.getSandbox('1', 'v'), { id: '1', viewer_id: 'v' }],
     [
       'deploySandbox',
-      (client) => client.deploySandbox('1', 'v', { branch: 'b', data_set: null }),
-      { id: '1', viewer_id: 'v', branch: 'b', data_set: null },
+      (client) => client.deploySandbox('1', 'v', { branch: 'b', data_sets: [] }),
+      { id: '1', viewer_id: 'v', branch: 'b', data_sets: [] },
     ],
     ['updateSandbox', (client) => client.updateSandbox('1', 'v', true), { id: '1', viewer_id: 'v', is_public: true }],
     ['destroySandbox', (client) => client.destroySandbox('1', 'v'), { id: '1', viewer_id: 'v' }],
@@ -48,7 +48,7 @@ describe('DeployerService', () => {
   });
 
   it('should send the owner with a new sandbox, and unwrap a list', async () => {
-    const data = { owner: { id: OWNER_ID, name: 'Olive' }, is_public: false, data_set: 'large-shop' };
+    const data = { owner: { id: OWNER_ID, name: 'Olive' }, is_public: false, data_sets: ['large-shop'] };
     await service.createSandbox(data);
     expect(send.mock.calls[0][0].data).toEqual(data);
 

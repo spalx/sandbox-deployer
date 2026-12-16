@@ -21,7 +21,7 @@ function order(...mocks: jest.Mock[]): number[] {
 describe('SandboxResourceService', () => {
   beforeEach(() => {
     engine.getNetworkContainers.mockResolvedValue([]);
-    jest.mocked(dataSetService.resolveDirectory).mockResolvedValue(null);
+    jest.mocked(dataSetService.resolve).mockResolvedValue([]);
   });
 
   describe('create', () => {
@@ -38,7 +38,7 @@ describe('SandboxResourceService', () => {
           cpus: 2,
           memoryMb: 4_096,
           recipeDir: '/srv/recipe',
-          dataSetDir: null,
+          dataSets: [],
         },
         signal
       );
@@ -56,20 +56,23 @@ describe('SandboxResourceService', () => {
       expect(steps).toEqual([...steps].sort((a, b) => a - b));
     });
 
-    it("should mount the sandbox's data set", async () => {
-      jest.mocked(dataSetService.resolveDirectory).mockResolvedValue('/srv/data-sets/large-shop');
+    it("should mount the sandbox's data sets", async () => {
+      const mounts = [{ name: 'large-shop', directory: '/srv/data-sets/large-shop' }];
+      jest.mocked(dataSetService.resolve).mockResolvedValue(mounts);
 
-      await sandboxResourceService.create(buildSandbox({ data_set: 'large-shop' }), signal);
+      await sandboxResourceService.create(buildSandbox({ data_sets: ['large-shop'] }), signal);
 
-      expect(dataSetService.resolveDirectory).toHaveBeenCalledWith('large-shop');
-      expect(engine.createContainer.mock.calls[0][0].dataSetDir).toBe('/srv/data-sets/large-shop');
+      expect(dataSetService.resolve).toHaveBeenCalledWith(['large-shop']);
+      expect(engine.createContainer.mock.calls[0][0].dataSets).toBe(mounts);
     });
 
     it('should create nothing when the data set was removed while the deployment waited', async () => {
       const error = new Error('There is no data set named large-shop');
-      jest.mocked(dataSetService.resolveDirectory).mockRejectedValue(error);
+      jest.mocked(dataSetService.resolve).mockRejectedValue(error);
 
-      await expect(sandboxResourceService.create(buildSandbox({ data_set: 'large-shop' }), signal)).rejects.toBe(error);
+      await expect(sandboxResourceService.create(buildSandbox({ data_sets: ['large-shop'] }), signal)).rejects.toBe(
+        error
+      );
       expect(engine.createContainer).not.toHaveBeenCalled();
     });
   });

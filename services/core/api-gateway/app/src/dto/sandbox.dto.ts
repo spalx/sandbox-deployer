@@ -6,10 +6,9 @@ const BranchSchema = z
   .max(255, 'The branch name is too long')
   .regex(/^(?!-)[^\s\p{Cc}]+$/u, 'The branch name is not valid');
 
-const DataSetSchema = z
-  .string('The data set must be text')
-  .regex(/^[a-z0-9-]{1,50}$/, 'The data set name is not valid')
-  .nullable();
+const DataSetsSchema = z
+  .array(z.string('A data set must be text').regex(/^[a-z0-9-]{1,50}$/, 'The data set name is not valid'))
+  .max(50, 'Too many data sets');
 
 const VisibilitySchema = z.boolean('is_public must be true or false');
 
@@ -20,12 +19,12 @@ export const SandboxIdSchema = z.object({
 export const CreateSandboxSchema = z.object({
   branch: BranchSchema.optional(),
   is_public: VisibilitySchema.default(false),
-  data_set: DataSetSchema.optional(),
+  data_sets: DataSetsSchema.optional(),
 });
 
 export const DeploySandboxSchema = z.object({
   branch: BranchSchema.optional(),
-  data_set: DataSetSchema.optional(),
+  data_sets: DataSetsSchema.optional(),
 });
 
 export const UpdateSandboxSchema = z.object({ is_public: VisibilitySchema });

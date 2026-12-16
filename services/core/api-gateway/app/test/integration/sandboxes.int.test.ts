@@ -32,7 +32,7 @@ describe('Deploy a sandbox', () => {
     expect(await response.json()).toMatchObject({
       branch: 'main',
       is_public: false,
-      data_set: null,
+      data_sets: [],
       is_owner: true,
       owner: { id: OWNER_ID, name: 'Olive Owner' },
     });
@@ -45,10 +45,10 @@ describe('Deploy a sandbox', () => {
     expect(await response.json()).toMatchObject({ branch: 'feature/a_b-1.2', is_public: true });
   });
 
-  it('should deploy with the chosen data set', async () => {
-    const response = await call('POST', '/sandboxes', OWNER_ID, { data_set: 'large-shop' });
+  it('should deploy with the chosen data sets', async () => {
+    const response = await call('POST', '/sandboxes', OWNER_ID, { data_sets: ['large-shop', 'reviews'] });
 
-    expect(await response.json()).toMatchObject({ data_set: 'large-shop' });
+    expect(await response.json()).toMatchObject({ data_sets: ['large-shop', 'reviews'] });
   });
 
   it('should pass on the 409 of a full server', async () => {
@@ -65,8 +65,8 @@ describe('Deploy a sandbox', () => {
     { branch: 'a b' },
     { branch: '' },
     { is_public: 'yes' },
-    { data_set: '../recipe' },
-    { data_set: 5 },
+    { data_sets: ['../recipe'] },
+    { data_sets: 'large-shop' },
   ])('should refuse %j with 400', async (body) => {
     expect((await call('POST', '/sandboxes', OWNER_ID, body)).status).toBe(400);
   });
@@ -128,19 +128,19 @@ describe('Switch and destroy', () => {
   });
 
   it.each([
-    ['keep the data set', {}, 'large-shop'],
-    ['change it', { data_set: 'small-shop' }, 'small-shop'],
-    ['empty it', { data_set: null }, null],
+    ['keep the data sets', {}, ['large-shop']],
+    ['change them', { data_sets: ['small-shop', 'reviews'] }, ['small-shop', 'reviews']],
+    ['empty them', { data_sets: [] }, []],
   ])('should %s', async (_name, body, expected) => {
-    services.sandboxes = [buildSandbox({ data_set: 'large-shop' })];
+    services.sandboxes = [buildSandbox({ data_sets: ['large-shop'] })];
 
     const response = await call('POST', `/sandboxes/${hidden.id}/deployments`, OWNER_ID, body);
 
-    expect(await response.json()).toMatchObject({ data_set: expected });
+    expect(await response.json()).toMatchObject({ data_sets: expected });
   });
 
   it('should refuse a data set that is not a name with 400', async () => {
-    const response = await call('POST', `/sandboxes/${hidden.id}/deployments`, OWNER_ID, { data_set: 'Not a name' });
+    const response = await call('POST', `/sandboxes/${hidden.id}/deployments`, OWNER_ID, { data_sets: ['Not a name'] });
 
     expect(response.status).toBe(400);
   });
@@ -168,7 +168,7 @@ describe('Capacity, branches, data sets and log', () => {
 
   it('should list the data sets', async () => {
     expect(await (await call('GET', '/data-sets', OWNER_ID)).json()).toEqual({
-      data_sets: [{ name: 'large-shop', title: 'Large shop', description: 'A year of orders' }],
+      data_sets: [{ name: 'large-shop', title: 'Large shop', description: 'A year of orders', requires: [] }],
     });
   });
 

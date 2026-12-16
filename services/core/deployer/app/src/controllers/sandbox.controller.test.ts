@@ -28,10 +28,10 @@ describe('SandboxController', () => {
 
   it.each([
     ['getSandbox', 'get', REQUEST],
-    ['createSandbox', 'create', { owner: OWNER, branch: 'main', is_public: true, data_set: 'large-shop' }],
+    ['createSandbox', 'create', { owner: OWNER, branch: 'main', is_public: true, data_sets: ['large-shop'] }],
     ['deploySandbox', 'deploy', { ...REQUEST, branch: 'feature/$(id)' }],
-    ['deploySandbox', 'deploy', { ...REQUEST, data_set: 'large-shop' }],
-    ['deploySandbox', 'deploy', { ...REQUEST, data_set: null }],
+    ['deploySandbox', 'deploy', { ...REQUEST, data_sets: ['large-shop'] }],
+    ['deploySandbox', 'deploy', { ...REQUEST, data_sets: [] }],
     ['updateSandbox', 'update', { ...REQUEST, is_public: false }],
     ['destroySandbox', 'destroy', REQUEST],
   ] as const)('%s should pass the checked request on, without unknown fields', async (action, method, data) => {
@@ -44,7 +44,7 @@ describe('SandboxController', () => {
   it('should make a sandbox private and empty unless told otherwise', async () => {
     await sandboxController.createSandbox(message({ owner: OWNER }));
 
-    expect(service.create).toHaveBeenCalledWith({ owner: OWNER, is_public: false, data_set: null });
+    expect(service.create).toHaveBeenCalledWith({ owner: OWNER, is_public: false, data_sets: [] });
   });
 
   it("should count a removed user's sandboxes", async () => {
@@ -85,10 +85,12 @@ describe('SandboxController', () => {
     ['createSandbox', { owner: OWNER, branch: '' }],
     ['createSandbox', { owner: OWNER, branch: 'x'.repeat(256) }],
     ['createSandbox', { owner: OWNER, is_public: 'yes' }],
-    ['createSandbox', { owner: OWNER, data_set: '../recipe' }],
-    ['createSandbox', { owner: OWNER, data_set: '' }],
+    ['createSandbox', { owner: OWNER, data_sets: ['../recipe'] }],
+    ['createSandbox', { owner: OWNER, data_sets: 'large-shop' }],
+    ['createSandbox', { owner: OWNER, data_sets: ['large-shop', 'large-shop'] }],
+    ['createSandbox', { owner: OWNER, data_sets: null }],
     ['deploySandbox', { ...REQUEST, branch: 5 }],
-    ['deploySandbox', { ...REQUEST, data_set: 'x'.repeat(51) }],
+    ['deploySandbox', { ...REQUEST, data_sets: ['x'.repeat(51)] }],
     ['updateSandbox', REQUEST],
     ['destroySandbox', { viewer_id: 'user-1' }],
     ['destroyUserSandboxes', {}],

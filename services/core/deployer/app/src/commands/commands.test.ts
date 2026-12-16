@@ -58,7 +58,7 @@ describe('commands without a request', () => {
   });
 
   it('should answer with the data sets', async () => {
-    const dataSets = [{ name: 'large-shop', title: 'Large shop', description: 'A year of orders' }];
+    const dataSets = [{ name: 'large-shop', title: 'Large shop', description: 'A year of orders', requires: [] }];
     jest.spyOn(dataSetService, 'getDataSets').mockResolvedValue(dataSets);
 
     await expect(new GetDataSetsCommand().execute()).resolves.toEqual({ data_sets: dataSets });

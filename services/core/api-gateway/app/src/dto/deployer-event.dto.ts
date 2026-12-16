@@ -8,7 +8,7 @@ export const SandboxSchema = z.object({
   branch: z.string(),
   commit: z.string().nullable(),
   is_public: z.boolean(),
-  data_set: z.string().nullable(),
+  data_sets: z.array(z.string()),
   status: z.enum(['queued', 'deploying', 'running', 'failed', 'destroying']),
   status_reason: z.string().nullable(),
   notes: z.string().nullable(),

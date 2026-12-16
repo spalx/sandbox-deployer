@@ -40,12 +40,12 @@ class SandboxService {
     return deployerService.getDeploymentLog(id, user.id, after);
   }
 
-  async create({ branch, is_public, data_set }: CreateSandboxDTO, user: User): Promise<SandboxView> {
+  async create({ branch, is_public, data_sets }: CreateSandboxDTO, user: User): Promise<SandboxView> {
     const sandbox = await deployerService.createSandbox({
       owner: { id: user.id, name: user.name },
       branch,
       is_public,
-      data_set,
+      data_sets,
     });
     this.audit(AuditAction.CreateSandbox, sandbox, user, { branch: sandbox.branch, is_public: sandbox.is_public });
     return this.show(sandbox, user);

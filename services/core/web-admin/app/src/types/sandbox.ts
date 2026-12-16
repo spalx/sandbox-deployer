@@ -8,7 +8,7 @@ export interface ISandbox {
   branch: string;
   commit: string | null;
   is_public: boolean;
-  data_set: string | null;
+  data_sets: string[];
   status: SandboxStatus;
   status_reason: string | null;
   notes: string | null;
@@ -31,19 +31,21 @@ export interface IDataSet {
   name: string;
   title: string;
   description: string;
+  // The names of those it can only be chosen with.
+  requires: string[];
 }
 
 export interface ICreateSandbox {
   branch?: string;
   is_public?: boolean;
-  data_set?: string | null;
+  data_sets?: string[];
 }
 
 export interface IDeploySandbox {
   // Without one, the current branch is deployed at its latest commit.
   branch?: string;
-  // Without one, the sandbox keeps its own. null is an empty start.
-  data_set?: string | null;
+  // Without them, the sandbox keeps its own.
+  data_sets?: string[];
 }
 
 export interface ILogPart {

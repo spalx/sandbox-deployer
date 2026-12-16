@@ -110,7 +110,9 @@ export class FakeServices {
     jest
       .spyOn(deployerService, 'getDataSets')
       .mockImplementation(() =>
-        answer(() => ({ data_sets: [{ name: 'large-shop', title: 'Large shop', description: 'A year of orders' }] }))
+        answer(() => ({
+          data_sets: [{ name: 'large-shop', title: 'Large shop', description: 'A year of orders', requires: [] }],
+        }))
       );
     jest
       .spyOn(deployerService, 'getSandboxes')
@@ -120,7 +122,7 @@ export class FakeServices {
     jest
       .spyOn(deployerService, 'getSandbox')
       .mockImplementation((id, viewerId) => answer(() => this.visible(id, viewerId)));
-    jest.spyOn(deployerService, 'createSandbox').mockImplementation(({ owner, branch, is_public, data_set = null }) =>
+    jest.spyOn(deployerService, 'createSandbox').mockImplementation(({ owner, branch, is_public, data_sets = [] }) =>
       answer(() => {
         if (this.freeSpots === 0) {
           throw new DeployerRefusalError(409, 'No spot is free');
@@ -132,7 +134,7 @@ export class FakeServices {
           owner,
           branch: branch ?? 'main',
           is_public,
-          data_set,
+          data_sets,
           status: 'queued',
         });
         this.sandboxes.push(sandbox);
@@ -144,7 +146,7 @@ export class FakeServices {
       .mockImplementation((id, viewerId, isPublic) =>
         answer(() => Object.assign(this.owned(id, viewerId), { is_public: isPublic }))
       );
-    jest.spyOn(deployerService, 'deploySandbox').mockImplementation((id, viewerId, { branch, data_set }) =>
+    jest.spyOn(deployerService, 'deploySandbox').mockImplementation((id, viewerId, { branch, data_sets }) =>
       answer(() => {
         const sandbox = this.owned(id, viewerId);
         if (!['running', 'failed'].includes(sandbox.status)) {
@@ -153,7 +155,7 @@ export class FakeServices {
         return Object.assign(sandbox, {
           status: 'queued',
           branch: branch ?? sandbox.branch,
-          data_set: data_set === undefined ? sandbox.data_set : data_set,
+          data_sets: data_sets ?? sandbox.data_sets,
         });
       })
     );

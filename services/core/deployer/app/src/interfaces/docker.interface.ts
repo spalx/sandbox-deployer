@@ -15,6 +15,11 @@ export interface ExecOptions {
   onOutput?: (chunk: Buffer) => void;
 }
 
+export interface DataSetMount {
+  name: string;
+  directory: string;
+}
+
 export interface SandboxContainer {
   name: string;
   sandboxId: string;
@@ -24,5 +29,5 @@ export interface SandboxContainer {
   cpus: number;
   memoryMb: number;
   recipeDir: string;
-  dataSetDir: string | null;
+  dataSets: DataSetMount[];
 }

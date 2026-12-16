@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The example recipe, after printing the repository key, loading the data set, and ending early on the branches made for
+# The example recipe, after printing the repository key, loading the data sets, and ending early on the branches made for
 # that.
 set -euo pipefail
 
@@ -17,11 +17,13 @@ fi
 # A file git does not track, which the compose file mounts.
 cp site/index.html settings.html
 if [ -n "${SANDBOX_DATA_DIR+set}" ]; then
-  if touch "$SANDBOX_DATA_DIR/page.html" || touch "$SANDBOX_DATA_DIR/new"; then
-    echo "the data set can be changed"
-    exit 4
-  fi
-  cp "$SANDBOX_DATA_DIR/page.html" settings.html
+  for data_set in "$SANDBOX_DATA_DIR"/*/; do
+    if touch "${data_set}page.html" || touch "${data_set}new"; then
+      echo "the data set can be changed"
+      exit 4
+    fi
+  done
+  cat "$SANDBOX_DATA_DIR"/*/page.html >settings.html
 fi
 
 exec /recipe/example.sh

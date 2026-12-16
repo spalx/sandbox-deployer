@@ -38,14 +38,14 @@ class SandboxService {
     const [branch, spots] = await Promise.all([
       gitService.resolveBranch(input.branch),
       capacityService.getSpots(),
-      dataSetService.resolveDirectory(input.data_set),
+      dataSetService.resolve(input.data_sets),
     ]);
     const queued = await sandboxRepository.createWithin(spots.total, {
       owner: input.owner,
       branch: branch.name,
       commit: branch.commit,
       is_public: input.is_public,
-      data_set: input.data_set,
+      data_sets: input.data_sets,
     });
     if (!queued) {
       throw new ConflictError('No spot is free');
@@ -56,18 +56,18 @@ class SandboxService {
     return created;
   }
 
-  async deploy({ id, viewer_id: viewerId, branch: name, data_set }: DeploySandboxInput): Promise<SandboxDTO> {
+  async deploy({ id, viewer_id: viewerId, branch: name, data_sets: chosen }: DeploySandboxInput): Promise<SandboxDTO> {
     const sandbox = await this.getOwned(id, viewerId);
     if (!DEPLOYABLE_STATUSES.includes(sandbox.status)) {
       throw new ConflictError(`The sandbox is ${sandbox.status}`);
     }
 
-    const dataSet = data_set === undefined ? sandbox.data_set : data_set;
+    const dataSets = chosen ?? sandbox.data_sets;
     const [branch] = await Promise.all([
       gitService.resolveBranch(name ?? sandbox.branch),
-      dataSetService.resolveDirectory(dataSet),
+      dataSetService.resolve(dataSets),
     ]);
-    const queued = await sandboxRepository.queueDeployment(id, branch.name, branch.commit, dataSet);
+    const queued = await sandboxRepository.queueDeployment(id, branch.name, branch.commit, dataSets);
     if (!queued) {
       throw new ConflictError('The sandbox is already being deployed or destroyed');
     }

@@ -7,7 +7,7 @@ export interface CreateSandboxInput {
   owner: SandboxOwner;
   branch?: string;
   is_public: boolean;
-  data_set: string | null;
+  data_sets: string[];
 }
 
 export interface NewSandbox {
@@ -15,7 +15,7 @@ export interface NewSandbox {
   branch: string;
   commit: string;
   is_public: boolean;
-  data_set: string | null;
+  data_sets: string[];
 }
 
 export interface SandboxRequest {
@@ -25,8 +25,8 @@ export interface SandboxRequest {
 
 export interface DeploySandboxInput extends SandboxRequest {
   branch?: string;
-  // Left out to keep the sandbox's own, and null for an empty start.
-  data_set?: string | null;
+  // Left out to keep the sandbox's own.
+  data_sets?: string[];
 }
 
 export interface UpdateSandboxInput extends SandboxRequest {

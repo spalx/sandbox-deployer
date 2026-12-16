@@ -40,7 +40,7 @@ Cloudflare, and a Mailgun account for the sign-in codes.
 | `SANDBOX_BRANCH`, `SANDBOX_COMMIT` | What is being deployed |
 | `SANDBOX_URL`, `SANDBOX_HOST` | The sandbox's address |
 | `SANDBOX_HTTP_PORT` | The port to serve on |
-| `SANDBOX_DATA_DIR` | The chosen data set, read-only. Not set when the sandbox starts empty |
+| `SANDBOX_DATA_DIR` | Holds a read-only directory for each chosen data set, by its name. Not set when the sandbox starts empty |
 | `SANDBOX_NOTES_FILE` | A file whose text the dashboard shows, such as how to sign in |
 | `SANDBOX_GIT_KEY_FILE` or `SANDBOX_GIT_TOKEN_FILE` | The repository's credential, there only while the recipe runs |
 
@@ -56,14 +56,12 @@ Set `SANDBOX_DATA_DIR` in `env/deployer/.env` to a directory on the server that 
     └── ...            whatever your recipe loads, such as a dump or a ready database volume
 ```
 
-The dashboard then offers each one by its title. A data set added later appears without a restart; one without a valid
-`about.json` is left out, with a warning in the deployer's log. The recipe copies or restores what it needs from
-`SANDBOX_DATA_DIR` into the sandbox, so each deployment starts on the same data again.
+The dashboard then offers each one as a checkbox, and a sandbox can start on several. When one makes no sense without
+another, name the other in its `about.json`: `"requires": ["large-shop"]`. It can then only be chosen together with that one.
+
+A data set added later appears without a restart. One without a valid `about.json`, or that requires one that is not
+there, is left out with a warning in the deployer's log. The recipe copies or restores what it needs from
+`SANDBOX_DATA_DIR/<name>` into the sandbox, so each deployment starts on the same data again.
 
 - **Size:** the data a recipe loads counts towards the sandbox's `SANDBOX_DISK_GB`, so leave room for it.
 - **Personal data:** mask real personal data before you put it there. Everyone who can deploy can read it.
-
-## Continuous integration
-
-Set the repository secret `FORBIDDEN_NAMES` to a regular expression of names that must never appear here, such as your
-product's. CI fails without it.
