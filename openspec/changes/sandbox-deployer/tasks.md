@@ -2,7 +2,7 @@
 
 - [x] 1.1 Add the folder layout, run scripts, env examples and CI, and verify `scripts/run-all.sh` refuses to start with a missing setting and names it
 - [x] 1.2 Vendor `service-discovery`, `kafka`, `iam`, `email-delivery` and `audit-log` as subtrees, and verify each becomes healthy with the example settings
-- [ ] 1.3 Add a CI check that fails on a product or company name, and verify it fails on a planted one
+- [x] 1.3 Add a CI check that fails on a product or company name, and verify it fails on a planted one
 
 ## 2. Deployer: data and capacity
 
@@ -43,6 +43,6 @@
 
 ## 7. Whole system
 
-- [ ] 7.1 Run the stack locally with a small demo repository and walk through deploy, open, switch, share and destroy in a browser
+- [x] 7.1 Run the stack locally with a small demo repository and walk through deploy, open, switch, share and destroy in a browser
 - [x] 7.2 On the server, verify a sandbox cannot reach a neighbour, the platform, the host or the metadata address
 - [ ] 7.3 On the server, deploy the real repository with its recipe, measure its CPU, memory and disk, and set the limits from it
