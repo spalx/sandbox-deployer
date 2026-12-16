@@ -2,6 +2,7 @@ import { sandboxName } from '@/common/sandbox-address';
 import sandboxConfig from '@/config/sandbox.config';
 import { UNPRIVILEGED_RUNTIME } from '@/constants/docker.constants';
 import SandboxEntity from '@/entities/sandbox.entity';
+import dataSetService from '@/services/data-set/data-set.service';
 import dockerEngine from '@/services/docker/docker-engine.service';
 import sandboxImageService from '@/services/docker/sandbox-image.service';
 import reverseProxyService from '@/services/proxy/reverse-proxy.service';
@@ -12,6 +13,7 @@ class SandboxResourceService {
   // and files, yet with its images and build cache.
   async create(sandbox: SandboxEntity, signal: AbortSignal): Promise<void> {
     const name = sandboxName(sandbox.slug);
+    const dataSetDir = await dataSetService.resolveDirectory(sandbox.data_set);
     await sandboxImageService.ensure();
 
     await dockerEngine.removeContainer(name);
@@ -27,6 +29,7 @@ class SandboxResourceService {
         cpus: sandboxConfig.cpus,
         memoryMb: sandboxConfig.memory_mb,
         recipeDir: sandboxConfig.recipe_dir,
+        dataSetDir,
       },
       signal
     );

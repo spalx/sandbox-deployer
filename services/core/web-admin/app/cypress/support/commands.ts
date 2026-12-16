@@ -1,6 +1,6 @@
 import { capacity, member } from './fixtures';
 import type { ICapacity } from '../../src/types/capacity';
-import type { IDeploymentLog, ISandbox } from '../../src/types/sandbox';
+import type { IDataSet, IDeploymentLog, ISandbox } from '../../src/types/sandbox';
 import type { IUser } from '../../src/types/user';
 
 export function apiUrl(path: string): string {
@@ -15,6 +15,10 @@ export function byTestId(id: string): string {
 export function signedInAs(user: IUser = member): void {
   cy.intercept('POST', apiUrl('/auth/refresh'), { body: { access_token: 'token-1' } }).as('refresh');
   cy.intercept('GET', apiUrl('/me'), { body: user }).as('me');
+}
+
+export function serverHas(dataSets: IDataSet[]): void {
+  cy.intercept('GET', apiUrl('/data-sets'), { body: { data_sets: dataSets } }).as('data-sets');
 }
 
 export function signedOut(): void {

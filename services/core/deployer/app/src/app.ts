@@ -8,6 +8,7 @@ import { logger } from '@spalx/common-loggers-pkg';
 import BaseCommand from '@/commands/base.command';
 import GetBranchesCommand from '@/commands/branch/get-branches.command';
 import GetCapacityCommand from '@/commands/capacity/get-capacity.command';
+import GetDataSetsCommand from '@/commands/data-set/get-data-sets.command';
 import CheckAccessCommand from '@/commands/sandbox/check-access.command';
 import CreateSandboxCommand from '@/commands/sandbox/create-sandbox.command';
 import DeploySandboxCommand from '@/commands/sandbox/deploy-sandbox.command';
@@ -113,6 +114,7 @@ class App implements IAppPkg {
   private setActionHandlers(): void {
     this.setActionHandler(DeployerAction.GetCapacity, new GetCapacityCommand());
     this.setActionHandler(DeployerAction.GetBranches, new GetBranchesCommand());
+    this.setActionHandler(DeployerAction.GetDataSets, new GetDataSetsCommand());
     this.setActionHandler(DeployerAction.GetSandboxes, new GetSandboxesCommand());
     this.setActionHandler(DeployerAction.GetSandbox, new GetSandboxCommand());
     this.setActionHandler(DeployerAction.CreateSandbox, new CreateSandboxCommand());

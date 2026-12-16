@@ -14,6 +14,7 @@ import {
 import { RepositoryCredentialKind } from '@/constants/repository.constants';
 import {
   RECIPE_SCRIPT,
+  SANDBOX_DATA_SET_DIR,
   SANDBOX_HTTP_PORT,
   SANDBOX_KEY_FILE,
   SANDBOX_KNOWN_HOSTS_FILE,
@@ -177,6 +178,7 @@ class SandboxWorkspaceService {
       SANDBOX_DIR: SANDBOX_REPOSITORY_DIR,
       SANDBOX_HTTP_PORT: String(SANDBOX_HTTP_PORT),
       SANDBOX_NOTES_FILE,
+      ...(sandbox.data_set === null ? {} : { SANDBOX_DATA_DIR: SANDBOX_DATA_SET_DIR }),
       ...(kind === RepositoryCredentialKind.SshKey ? { SANDBOX_GIT_KEY_FILE: SANDBOX_KEY_FILE } : {}),
       ...(kind === RepositoryCredentialKind.Token ? { SANDBOX_GIT_TOKEN_FILE: SANDBOX_TOKEN_FILE } : {}),
     };

@@ -6,6 +6,11 @@ const BranchSchema = z
   .max(255, 'The branch name is too long')
   .regex(/^(?!-)[^\s\p{Cc}]+$/u, 'The branch name is not valid');
 
+const DataSetSchema = z
+  .string('The data set must be text')
+  .regex(/^[a-z0-9-]{1,50}$/, 'The data set name is not valid')
+  .nullable();
+
 const VisibilitySchema = z.boolean('is_public must be true or false');
 
 export const SandboxIdSchema = z.object({
@@ -15,9 +20,13 @@ export const SandboxIdSchema = z.object({
 export const CreateSandboxSchema = z.object({
   branch: BranchSchema.optional(),
   is_public: VisibilitySchema.default(false),
+  data_set: DataSetSchema.optional(),
 });
 
-export const DeploySandboxSchema = z.object({ branch: BranchSchema.optional() });
+export const DeploySandboxSchema = z.object({
+  branch: BranchSchema.optional(),
+  data_set: DataSetSchema.optional(),
+});
 
 export const UpdateSandboxSchema = z.object({ is_public: VisibilitySchema });
 
@@ -26,3 +35,5 @@ export const DeploymentLogQuerySchema = z.object({
 });
 
 export type CreateSandboxDTO = z.infer<typeof CreateSandboxSchema>;
+
+export type DeploySandboxDTO = z.infer<typeof DeploySandboxSchema>;

@@ -27,8 +27,13 @@ describe('DeployerService', () => {
   it.each<[string, (client: DeployerService) => Promise<unknown>, object]>([
     ['getCapacity', (client) => client.getCapacity(), {}],
     ['getBranches', (client) => client.getBranches(), {}],
+    ['getDataSets', (client) => client.getDataSets(), {}],
     ['getSandbox', (client) => client.getSandbox('1', 'v'), { id: '1', viewer_id: 'v' }],
-    ['deploySandbox', (client) => client.deploySandbox('1', 'v', 'b'), { id: '1', viewer_id: 'v', branch: 'b' }],
+    [
+      'deploySandbox',
+      (client) => client.deploySandbox('1', 'v', { branch: 'b', data_set: null }),
+      { id: '1', viewer_id: 'v', branch: 'b', data_set: null },
+    ],
     ['updateSandbox', (client) => client.updateSandbox('1', 'v', true), { id: '1', viewer_id: 'v', is_public: true }],
     ['destroySandbox', (client) => client.destroySandbox('1', 'v'), { id: '1', viewer_id: 'v' }],
     ['destroyUserSandboxes', (client) => client.destroyUserSandboxes('o'), { owner_id: 'o' }],
@@ -43,7 +48,7 @@ describe('DeployerService', () => {
   });
 
   it('should send the owner with a new sandbox, and unwrap a list', async () => {
-    const data = { owner: { id: OWNER_ID, name: 'Olive' }, is_public: false };
+    const data = { owner: { id: OWNER_ID, name: 'Olive' }, is_public: false, data_set: 'large-shop' };
     await service.createSandbox(data);
     expect(send.mock.calls[0][0].data).toEqual(data);
 

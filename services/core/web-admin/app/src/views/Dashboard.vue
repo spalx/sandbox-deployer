@@ -8,10 +8,12 @@ import CapacityPanel from '@/components/capacity/CapacityPanel.vue';
 import DeployDialog from '@/components/sandboxes/DeployDialog.vue';
 import SandboxRow from '@/components/sandboxes/SandboxRow.vue';
 import { useCapacityStore } from '@/stores/capacity';
+import { useDataSetsStore } from '@/stores/dataSets';
 import { useSandboxesStore } from '@/stores/sandboxes';
 
 const sandboxesStore = useSandboxesStore();
 const capacityStore = useCapacityStore();
+const dataSetsStore = useDataSetsStore();
 
 const deployVisible = ref(false);
 
@@ -33,6 +35,7 @@ const sections = computed(() => [
 onMounted(() => {
   void sandboxesStore.fetch();
   void capacityStore.fetch();
+  void dataSetsStore.fetch();
 });
 </script>
 

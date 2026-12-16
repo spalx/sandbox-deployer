@@ -51,6 +51,7 @@ class SandboxRepository {
           branch: input.branch,
           commit: input.commit,
           is_public: input.is_public,
+          data_set: input.data_set,
           status: SandboxStatus.Queued,
           status_reason: null,
           notes: null,
@@ -60,11 +61,17 @@ class SandboxRepository {
     });
   }
 
-  async queueDeployment(id: string, branch: string, commit: string): Promise<QueuedDeployment | null> {
+  async queueDeployment(
+    id: string,
+    branch: string,
+    commit: string,
+    dataSet: string | null
+  ): Promise<QueuedDeployment | null> {
     return await appDataSource.transaction(async (manager) => {
       const sandbox = await this.transition(manager, id, DEPLOYABLE_STATUSES, {
         branch,
         commit,
+        data_set: dataSet,
         status: SandboxStatus.Queued,
         status_reason: null,
         notes: null,

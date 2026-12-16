@@ -1,5 +1,13 @@
-import { apiUrl, byTestId, chooseAction, dashboardHas, sandboxPageHas, signedInAs } from '../support/commands';
-import { branches, minutesAgo, othersSandbox, sandbox } from '../support/fixtures';
+import {
+  apiUrl,
+  byTestId,
+  chooseAction,
+  dashboardHas,
+  sandboxPageHas,
+  serverHas,
+  signedInAs,
+} from '../support/commands';
+import { branches, dataSets, minutesAgo, othersSandbox, sandbox } from '../support/fixtures';
 import { serverSends } from '../support/socket';
 
 const TICKET_URL = 'https://sbx-k3v9x2ab.sandboxes.test/__sandbox/enter?ticket=ticket-1';
@@ -80,7 +88,8 @@ describe("Change one's own sandbox", () => {
     }).as('deploy');
     chooseAction('Switch branch');
 
-    cy.get(byTestId('data-warning')).should('contain.text', 'data will be deleted');
+    cy.get(byTestId('data-warning')).should('contain.text', 'data will be deleted and it starts clean');
+    cy.get(byTestId('data-set-select')).should('not.exist');
     cy.get(byTestId('branch-select')).should('contain.text', 'main').click();
     cy.contains(byTestId('branch-option'), 'release-2.4.0').click();
     cy.get(byTestId('confirm')).should('contain.text', 'Delete data and switch').click();
@@ -147,6 +156,85 @@ describe("Change one's own sandbox", () => {
 
     serverSends('sandbox.removed', { id: 'sandbox-1' });
     cy.get(byTestId('own-empty')).should('be.visible');
+  });
+});
+
+describe("Change the data of one's own sandbox", () => {
+  const withData = sandbox({ data_set: 'large-shop' });
+
+  function pickData(title: string) {
+    cy.get(byTestId('data-set-select')).click();
+    cy.contains(byTestId('data-set-option'), title).click();
+  }
+
+  beforeEach(() => {
+    signedInAs();
+    serverHas(dataSets);
+    dashboardHas([withData]);
+    cy.intercept('GET', apiUrl('/branches'), { body: branches });
+    cy.intercept('POST', apiUrl('/sandboxes/sandbox-1/deployments'), {
+      statusCode: 202,
+      body: { ...withData, data_set: 'small-shop', status: 'queued', updated_at: minutesAgo(0) },
+    }).as('deploy');
+    cy.visit('/');
+  });
+
+  it('keeps it when only the branch is switched', () => {
+    chooseAction('Switch branch');
+    cy.get(byTestId('data-set-select')).should('contain.text', 'Large shop');
+    cy.get(byTestId('data-set-description')).should('contain.text', 'A year of orders');
+    cy.get(byTestId('data-warning')).should('contain.text', 'starts from “Large shop”');
+    cy.get(byTestId('branch-select')).click();
+    cy.contains(byTestId('branch-option'), 'release-2.4.0').click();
+    cy.get(byTestId('confirm')).click();
+
+    cy.wait('@deploy').its('request.body').should('deep.equal', { branch: 'release-2.4.0' });
+  });
+
+  it('changes to another data set on the same branch', () => {
+    chooseAction('Switch branch');
+    cy.get(byTestId('branch-select')).should('contain.text', 'main');
+    pickData('Small shop');
+    cy.get(byTestId('confirm')).should('contain.text', 'Delete data and redeploy').click();
+
+    cy.wait('@deploy').its('request.body').should('deep.equal', { data_set: 'small-shop' });
+    cy.get(byTestId('sandbox-data-set')).should('contain.text', 'Small shop');
+  });
+
+  it('changes to an empty start', () => {
+    chooseAction('Switch branch');
+    pickData('Empty');
+    cy.get(byTestId('data-warning')).should('contain.text', 'starts clean');
+    cy.get(byTestId('confirm')).should('be.enabled').click();
+
+    cy.wait('@deploy').its('request.body').should('deep.equal', { data_set: null });
+  });
+
+  it('says that the data set was removed, and takes another', () => {
+    cy.intercept('POST', apiUrl('/sandboxes/sandbox-1/deployments'), {
+      statusCode: 400,
+      body: { message: 'There is no data set named large-shop' },
+    });
+    serverHas(dataSets.slice(1));
+    chooseAction('Switch branch');
+    cy.get(byTestId('data-set-select')).should('contain.text', 'Pick the starting data');
+    cy.get(byTestId('confirm')).should('be.enabled').click();
+    cy.get(byTestId('dialog-error')).should('contain.text', 'There is no data set named large-shop');
+
+    cy.intercept('POST', apiUrl('/sandboxes/sandbox-1/deployments'), { statusCode: 202, body: withData }).as('again');
+    pickData('Small shop');
+    cy.get(byTestId('confirm')).click();
+    cy.wait('@again').its('request.body').should('deep.equal', { data_set: 'small-shop' });
+  });
+
+  it('can start empty when the last data set was removed', () => {
+    serverHas([]);
+    chooseAction('Switch branch');
+    cy.get(byTestId('data-set-select')).should('contain.text', 'Pick the starting data');
+    pickData('Empty');
+    cy.get(byTestId('confirm')).should('be.enabled').click();
+
+    cy.wait('@deploy').its('request.body').should('deep.equal', { data_set: null });
   });
 });
 

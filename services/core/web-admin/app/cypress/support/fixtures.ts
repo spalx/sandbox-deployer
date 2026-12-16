@@ -1,5 +1,5 @@
 import type { ICapacity } from '../../src/types/capacity';
-import type { IBranches, ISandbox } from '../../src/types/sandbox';
+import type { IBranches, IDataSet, ISandbox } from '../../src/types/sandbox';
 import type { IUser } from '../../src/types/user';
 
 export const member: IUser = { id: 'user-1', name: 'Dana Levi', email: 'dana@example.test', is_admin: false };
@@ -13,6 +13,11 @@ export const branches: IBranches = {
     { name: 'release-2.4.0', commit: '99887766554433221100ffeeddccbbaa00112233' },
   ],
 };
+
+export const dataSets: IDataSet[] = [
+  { name: 'large-shop', title: 'Large shop', description: 'A year of orders, with the names masked' },
+  { name: 'small-shop', title: 'Small shop', description: 'One of each product' },
+];
 
 export function minutesAgo(minutes: number): string {
   return new Date(Date.now() - minutes * 60_000).toISOString();
@@ -40,6 +45,7 @@ export function sandbox(overrides: Partial<ISandbox> = {}): ISandbox {
     branch: 'main',
     commit: branches.branches[1].commit,
     is_public: false,
+    data_set: null,
     status: 'running',
     status_reason: null,
     notes: null,

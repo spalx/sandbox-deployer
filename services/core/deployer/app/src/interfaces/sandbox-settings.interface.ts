@@ -4,6 +4,7 @@ export interface SandboxSettings {
   repository_url: string;
   repository_credential: RepositoryCredentialKind | null;
   recipe_dir: string;
+  data_dir: string | null;
   domain: string;
   url_scheme: 'http' | 'https';
   url_port: number | null;

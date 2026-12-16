@@ -3,7 +3,7 @@ import { defineStore } from 'pinia';
 import sandboxesService from '@/services/Sandboxes';
 import { isInProgress } from '@/common/sandbox';
 import type Result from '@/common/Result';
-import type { ICreateSandbox, ISandbox } from '@/types/sandbox';
+import type { ICreateSandbox, IDeploySandbox, ISandbox } from '@/types/sandbox';
 
 interface SandboxesState {
   byId: Record<string, ISandbox>;
@@ -63,8 +63,8 @@ export const useSandboxesStore = defineStore('sandboxes', {
       return this.keep(await sandboxesService.createSandbox(sandbox));
     },
 
-    async deploy(id: string, branch?: string): Promise<Result<ISandbox>> {
-      return this.keep(await sandboxesService.deploySandbox(id, branch));
+    async deploy(id: string, deployment: IDeploySandbox): Promise<Result<ISandbox>> {
+      return this.keep(await sandboxesService.deploySandbox(id, deployment));
     },
 
     async setPublic(id: string, isPublic: boolean): Promise<Result<ISandbox>> {

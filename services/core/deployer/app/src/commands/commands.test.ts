@@ -4,10 +4,12 @@ import branchController from '@/controllers/branch.controller';
 import capacityController from '@/controllers/capacity.controller';
 import sandboxController from '@/controllers/sandbox.controller';
 import capacityService from '@/services/capacity/capacity.service';
+import dataSetService from '@/services/data-set/data-set.service';
 import gitService from '@/services/git/git.service';
 import BaseCommand from './base.command';
 import GetBranchesCommand from './branch/get-branches.command';
 import GetCapacityCommand from './capacity/get-capacity.command';
+import GetDataSetsCommand from './data-set/get-data-sets.command';
 import CheckAccessCommand from './sandbox/check-access.command';
 import CreateSandboxCommand from './sandbox/create-sandbox.command';
 import DeploySandboxCommand from './sandbox/deploy-sandbox.command';
@@ -53,5 +55,12 @@ describe('commands without a request', () => {
     jest.spyOn(gitService, 'getBranches').mockResolvedValue(answer);
 
     await expect(new GetBranchesCommand().execute()).resolves.toBe(answer);
+  });
+
+  it('should answer with the data sets', async () => {
+    const dataSets = [{ name: 'large-shop', title: 'Large shop', description: 'A year of orders' }];
+    jest.spyOn(dataSetService, 'getDataSets').mockResolvedValue(dataSets);
+
+    await expect(new GetDataSetsCommand().execute()).resolves.toEqual({ data_sets: dataSets });
   });
 });

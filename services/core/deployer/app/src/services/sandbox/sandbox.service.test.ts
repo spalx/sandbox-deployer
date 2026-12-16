@@ -6,6 +6,7 @@ import maintenanceQueue from '@/queues/queues/maintenance.queue';
 import deploymentLogRepository from '@/repositories/deployment-log.repository';
 import sandboxRepository from '@/repositories/sandbox.repository';
 import capacityService from '@/services/capacity/capacity.service';
+import dataSetService from '@/services/data-set/data-set.service';
 import eventBroadcaster from '@/services/events/event-broadcaster.service';
 import gitService from '@/services/git/git.service';
 import reverseProxyService from '@/services/proxy/reverse-proxy.service';
@@ -23,6 +24,7 @@ jest.mock('@/queues/queues/maintenance.queue');
 jest.mock('@/repositories/deployment-log.repository');
 jest.mock('@/repositories/sandbox.repository');
 jest.mock('@/services/capacity/capacity.service');
+jest.mock('@/services/data-set/data-set.service');
 jest.mock('@/services/events/event-broadcaster.service');
 jest.mock('@/services/git/git.service');
 jest.mock('@/services/proxy/reverse-proxy.service');
@@ -30,6 +32,7 @@ jest.mock('@/services/proxy/reverse-proxy.service');
 const repository = jest.mocked(sandboxRepository);
 const OWNER = { id: SANDBOX_ID, viewer_id: 'owner-1' };
 const OTHER = { id: SANDBOX_ID, viewer_id: 'other-1' };
+const NO_DATA_SET = new Error('There is no data set named large-shop');
 const CAPACITY = { total: 3, used: 1 } as Awaited<ReturnType<typeof capacityService.getCapacity>>;
 
 function announced(): SandboxStatus[] {
@@ -58,7 +61,7 @@ describe('SandboxService', () => {
   });
 
   describe('create', () => {
-    const input = { owner: { id: 'owner-1', name: 'Example Owner' }, is_public: false };
+    const input = { owner: { id: 'owner-1', name: 'Example Owner' }, is_public: false, data_set: null };
 
     it('should take a spot, queue the deployment and announce both', async () => {
       const created = await sandboxService.create(input);
@@ -82,6 +85,20 @@ describe('SandboxService', () => {
       jest.mocked(gitService.resolveBranch).mockRejectedValue(error);
 
       await expect(sandboxService.create({ ...input, branch: 'typo' })).rejects.toBe(error);
+      expect(repository.createWithin).not.toHaveBeenCalled();
+    });
+
+    it('should start on the data set it is given', async () => {
+      await sandboxService.create({ ...input, data_set: 'large-shop' });
+
+      expect(dataSetService.resolveDirectory).toHaveBeenCalledWith('large-shop');
+      expect(repository.createWithin).toHaveBeenCalledWith(3, expect.objectContaining({ data_set: 'large-shop' }));
+    });
+
+    it('should take no spot for a data set that does not exist', async () => {
+      jest.mocked(dataSetService.resolveDirectory).mockRejectedValue(NO_DATA_SET);
+
+      await expect(sandboxService.create({ ...input, data_set: 'large-shop' })).rejects.toBe(NO_DATA_SET);
       expect(repository.createWithin).not.toHaveBeenCalled();
     });
 
@@ -109,7 +126,28 @@ describe('SandboxService', () => {
       await sandboxService.deploy({ ...OWNER, branch: 'next' });
 
       expect(gitService.resolveBranch).toHaveBeenCalledWith('next');
-      expect(repository.queueDeployment).toHaveBeenCalledWith(SANDBOX_ID, 'next', COMMIT);
+      expect(repository.queueDeployment).toHaveBeenCalledWith(SANDBOX_ID, 'next', COMMIT, null);
+    });
+
+    it.each([
+      ['keep its data set', undefined, 'large-shop'],
+      ['change to another data set', 'small-shop', 'small-shop'],
+      ['change to an empty start', null, null],
+    ])('should %s', async (_name, given, expected) => {
+      repository.findById.mockResolvedValue(buildSandbox({ data_set: 'large-shop' }));
+
+      await sandboxService.deploy({ ...OWNER, data_set: given });
+
+      expect(dataSetService.resolveDirectory).toHaveBeenCalledWith(expected);
+      expect(repository.queueDeployment).toHaveBeenCalledWith(SANDBOX_ID, 'main', COMMIT, expected);
+    });
+
+    it('should leave the sandbox as it is when its data set was removed', async () => {
+      repository.findById.mockResolvedValue(buildSandbox({ data_set: 'large-shop' }));
+      jest.mocked(dataSetService.resolveDirectory).mockRejectedValue(NO_DATA_SET);
+
+      await expect(sandboxService.deploy(OWNER)).rejects.toBe(NO_DATA_SET);
+      expect(repository.queueDeployment).not.toHaveBeenCalled();
     });
 
     it.each([SandboxStatus.Queued, SandboxStatus.Deploying, SandboxStatus.Destroying])(

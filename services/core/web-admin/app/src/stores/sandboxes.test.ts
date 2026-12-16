@@ -103,7 +103,7 @@ describe('sandboxes store', () => {
     expect(store.byId['sandbox-1'].branch).toBe('post');
     await store.setPublic('sandbox-1', true);
     expect(store.byId['sandbox-1'].branch).toBe('put');
-    await store.deploy('sandbox-1', 'y');
+    await store.deploy('sandbox-1', { branch: 'y' });
     expect(store.byId['sandbox-1'].branch).toBe('post');
     await store.fetchOne('sandbox-1');
     expect(store.byId['sandbox-1'].branch).toBe('get');

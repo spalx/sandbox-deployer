@@ -2,8 +2,8 @@ import { AuditAction } from '@/common/constants/audit.constants';
 import { SANDBOX_ENTER_PATH } from '@/common/constants/sandbox-access.constants';
 import { ConflictError } from '@/common/errors/conflict.error';
 import { toSandboxView } from '@/common/sandbox-view';
-import { CreateSandboxDTO } from '@/dto/sandbox.dto';
-import { Branches, DeploymentLog } from '@/interfaces/deployer.interface';
+import { CreateSandboxDTO, DeploySandboxDTO } from '@/dto/sandbox.dto';
+import { Branches, DataSets, DeploymentLog } from '@/interfaces/deployer.interface';
 import { Capacity, Sandbox, SandboxView } from '@/interfaces/sandbox.interface';
 import { User } from '@/interfaces/user.interface';
 import auditLogService from '@/services/audit-log/audit-log.service';
@@ -22,6 +22,10 @@ class SandboxService {
     return deployerService.getBranches();
   }
 
+  getDataSets(): Promise<DataSets> {
+    return deployerService.getDataSets();
+  }
+
   async list(user: User): Promise<SandboxView[]> {
     const sandboxes = await deployerService.getSandboxes(user.id);
     visibleSandboxesService.note(...sandboxes);
@@ -36,18 +40,19 @@ class SandboxService {
     return deployerService.getDeploymentLog(id, user.id, after);
   }
 
-  async create({ branch, is_public }: CreateSandboxDTO, user: User): Promise<SandboxView> {
+  async create({ branch, is_public, data_set }: CreateSandboxDTO, user: User): Promise<SandboxView> {
     const sandbox = await deployerService.createSandbox({
       owner: { id: user.id, name: user.name },
       branch,
       is_public,
+      data_set,
     });
     this.audit(AuditAction.CreateSandbox, sandbox, user, { branch: sandbox.branch, is_public: sandbox.is_public });
     return this.show(sandbox, user);
   }
 
-  async deploy(id: string, user: User, branch?: string): Promise<SandboxView> {
-    const sandbox = await deployerService.deploySandbox(id, user.id, branch);
+  async deploy(id: string, user: User, data: DeploySandboxDTO): Promise<SandboxView> {
+    const sandbox = await deployerService.deploySandbox(id, user.id, data);
     sandboxAccessService.forget(sandbox);
     this.audit(AuditAction.SwitchSandbox, sandbox, user, { branch: sandbox.branch });
     return this.show(sandbox, user);

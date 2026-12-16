@@ -7,6 +7,7 @@ import Dialog from 'primevue/dialog';
 import Message from 'primevue/message';
 
 import BranchSelect from './BranchSelect.vue';
+import DataSetSelect from './DataSetSelect.vue';
 import { useCapacityStore } from '@/stores/capacity';
 import { useSandboxesStore } from '@/stores/sandboxes';
 
@@ -17,12 +18,14 @@ const sandboxesStore = useSandboxesStore();
 const capacityStore = useCapacityStore();
 
 const branch = ref<string | null>(null);
+const dataSet = ref<string | null>(null);
 const isPublic = ref(false);
 const sending = ref(false);
 const error = ref('');
 
 watch(visible, () => {
   branch.value = null;
+  dataSet.value = null;
   isPublic.value = false;
   error.value = '';
 });
@@ -32,7 +35,11 @@ async function deploy() {
 
   sending.value = true;
   error.value = '';
-  const result = await sandboxesStore.create({ branch: branch.value, is_public: isPublic.value });
+  const result = await sandboxesStore.create({
+    branch: branch.value,
+    is_public: isPublic.value,
+    data_set: dataSet.value ?? undefined,
+  });
   sending.value = false;
 
   if (result.success) {
@@ -53,6 +60,7 @@ async function deploy() {
   <Dialog v-model:visible="visible" modal :draggable="false" header="Deploy a sandbox" data-testid="deploy-dialog">
     <form class="space-y-5" @submit.prevent="deploy">
       <BranchSelect v-model="branch" input-id="deploy-branch" />
+      <DataSetSelect v-model="dataSet" input-id="deploy-data-set" />
 
       <div class="flex gap-3">
         <Checkbox

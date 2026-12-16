@@ -25,6 +25,7 @@ export function buildSandbox(overrides: Partial<Sandbox> = {}): Sandbox {
     branch: 'main',
     commit: '0123abc',
     is_public: false,
+    data_set: null,
     status: 'running',
     status_reason: null,
     notes: null,

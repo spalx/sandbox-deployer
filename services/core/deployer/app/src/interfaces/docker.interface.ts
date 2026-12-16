@@ -24,4 +24,5 @@ export interface SandboxContainer {
   cpus: number;
   memoryMb: number;
   recipeDir: string;
+  dataSetDir: string | null;
 }

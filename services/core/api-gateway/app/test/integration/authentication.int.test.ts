@@ -123,6 +123,7 @@ describe('Not signed in', () => {
     ['GET', '/me'],
     ['GET', '/capacity'],
     ['GET', '/branches'],
+    ['GET', '/data-sets'],
     ['GET', '/sandboxes'],
     ['POST', '/sandboxes'],
     ['GET', '/sandboxes/x/log'],

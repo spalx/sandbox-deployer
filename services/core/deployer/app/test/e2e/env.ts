@@ -10,6 +10,7 @@ Object.assign(process.env, {
   SANDBOX_REPO_URL: `ssh://git@${GIT_SERVER_NAME}/srv/demo.git`,
   SANDBOX_REPO_KEY_FILE: join(WORK_DIR, 'repository-key'),
   SANDBOX_RECIPE_DIR: join(WORK_DIR, 'recipe'),
+  SANDBOX_DATA_DIR: join(WORK_DIR, 'data-sets'),
   SANDBOX_DOMAIN: 'sandboxes.localhost',
   SANDBOX_URL_SCHEME: 'http',
   SANDBOX_MAX_COUNT: '1',

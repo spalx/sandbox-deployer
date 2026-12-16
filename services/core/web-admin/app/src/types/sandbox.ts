@@ -8,6 +8,7 @@ export interface ISandbox {
   branch: string;
   commit: string | null;
   is_public: boolean;
+  data_set: string | null;
   status: SandboxStatus;
   status_reason: string | null;
   notes: string | null;
@@ -26,9 +27,23 @@ export interface IBranches {
   branches: IBranch[];
 }
 
+export interface IDataSet {
+  name: string;
+  title: string;
+  description: string;
+}
+
 export interface ICreateSandbox {
   branch?: string;
   is_public?: boolean;
+  data_set?: string | null;
+}
+
+export interface IDeploySandbox {
+  // Without one, the current branch is deployed at its latest commit.
+  branch?: string;
+  // Without one, the sandbox keeps its own. null is an empty start.
+  data_set?: string | null;
 }
 
 export interface ILogPart {

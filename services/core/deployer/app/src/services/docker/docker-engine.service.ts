@@ -8,7 +8,12 @@ import {
   SANDBOX_PIDS_LIMIT,
   STOP_TIMEOUT_SECONDS,
 } from '@/constants/docker.constants';
-import { SANDBOX_DOCKER_DIR, SANDBOX_RECIPE_DIR, SANDBOX_SECRETS_DIR } from '@/constants/sandbox-path.constants';
+import {
+  SANDBOX_DATA_SET_DIR,
+  SANDBOX_DOCKER_DIR,
+  SANDBOX_RECIPE_DIR,
+  SANDBOX_SECRETS_DIR,
+} from '@/constants/sandbox-path.constants';
 import { CommandOptions } from '@/interfaces/command.interface';
 import { DockerServerInfo, ExecOptions, SandboxContainer } from '@/interfaces/docker.interface';
 import commandRunner from '@/services/command/command-runner.service';
@@ -75,6 +80,9 @@ class DockerEngineService {
       ['--log-driver', 'json-file', '--log-opt', 'max-size=10m', '--log-opt', 'max-file=3'],
       ['--mount', `type=volume,source=${container.name},target=${SANDBOX_DOCKER_DIR}`],
       ['--mount', `type=bind,source=${container.recipeDir},target=${SANDBOX_RECIPE_DIR},readonly`],
+      container.dataSetDir === null
+        ? []
+        : ['--mount', `type=bind,source=${container.dataSetDir},target=${SANDBOX_DATA_SET_DIR},readonly`],
       ['--mount', `type=tmpfs,target=${SANDBOX_SECRETS_DIR},tmpfs-size=1048576,tmpfs-mode=0700`],
       [container.image],
     ];
