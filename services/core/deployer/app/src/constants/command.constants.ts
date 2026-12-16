@@ -1,0 +1,5 @@
+export const COMMAND_TIMEOUT_MS = 2 * 60_000;
+export const COMMAND_KILL_DELAY_MS = 5_000;
+export const COMMAND_OUTPUT_MAX_BYTES = 10 * 1_024 * 1_024;
+export const COMMAND_ERROR_MAX_LENGTH = 500;
+export const LIST_BRANCHES_TIMEOUT_MS = 30_000;

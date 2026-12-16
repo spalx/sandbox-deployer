@@ -1,0 +1,19 @@
+services:
+  deployer:
+    build:
+      context: .
+      target: builder
+    command: pnpm run dev
+    volumes:
+      - ./app:/app
+      - ./sandbox-image:/app/sandbox-image:ro
+      - deployer-node-modules:/app/node_modules
+    environment:
+      - NODE_ENV=development
+
+  deployer-db:
+    ports:
+      - 127.0.0.1:5480:5432
+
+volumes:
+  deployer-node-modules:

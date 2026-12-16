@@ -1,0 +1,9 @@
+export const SANDBOX_LABEL = 'sandbox-deployer.sandbox';
+export const IMAGE_HASH_LABEL = 'sandbox-deployer.image-hash';
+export const UNPRIVILEGED_RUNTIME = 'sysbox-runc';
+export const BRIDGE_NAME_OPTION = 'com.docker.network.bridge.name';
+export const IMAGE_BUILD_TIMEOUT_MS = 30 * 60_000;
+export const STOP_TIMEOUT_SECONDS = 10;
+export const SANDBOX_PIDS_LIMIT = 16_384;
+export const MISSING_RESOURCE = /no such|not found|is not connected/i;
+export const EXISTING_RESOURCE = /already exists/i;

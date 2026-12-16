@@ -1,0 +1,17 @@
+# Serves a page, and the number of times it started on the same data.
+services:
+  web:
+    image: busybox:1.37.0
+    command:
+      - sh
+      - -c
+      - mkdir -p /www && cp /site/index.html /www/ && echo started >> /data/starts && cp /data/starts /www/ && exec httpd -f -p 80 -h /www
+    ports:
+      - ${SANDBOX_HTTP_PORT}:80
+    volumes:
+      - ./site:/site:ro
+      - data:/data
+    restart: always
+
+volumes:
+  data:
