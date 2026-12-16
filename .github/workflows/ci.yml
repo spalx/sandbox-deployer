@@ -27,12 +27,13 @@ jobs:
           if scripts/run-all.sh prod 2>out.txt; then echo "It started with example settings" >&2; exit 1; fi
           grep -q 'PROVIDERS is fake' out.txt
 
-      # The names are a repository variable, so that this file does not publish them either.
+      # The names are a secret, which GitHub masks in the public log. A pull request from a fork cannot read it.
       - name: Nothing deployment-specific
+        if: ${{ !github.event.pull_request.head.repo.fork }}
         env:
-          FORBIDDEN_NAMES: ${{ vars.FORBIDDEN_NAMES }}
+          FORBIDDEN_NAMES: ${{ secrets.FORBIDDEN_NAMES }}
         run: |
-          [[ -n "$FORBIDDEN_NAMES" ]] || { echo "Set the repository variable FORBIDDEN_NAMES" >&2; exit 1; }
+          [[ -n "$FORBIDDEN_NAMES" ]] || { echo "Set the repository secret FORBIDDEN_NAMES" >&2; exit 1; }
           if git grep -nIiE "$FORBIDDEN_NAMES" -- . ':!services/shared/'; then
             echo "Remove the names above: this repository must stay deployment-neutral" >&2
             exit 1

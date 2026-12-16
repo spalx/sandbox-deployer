@@ -1,0 +1,49 @@
+# sandbox-deployer
+
+A dashboard that deploys running copies of one repository, on your own server. Each copy is a sandbox with its own
+address. A user signs in with an emailed code, picks a branch, deploys, and can later switch the branch or destroy the
+sandbox. A sandbox is private to its owner unless they make it visible to the other users.
+
+Every sandbox is one container with a Docker engine of its own, run by [Sysbox](https://github.com/nestybox/sysbox)
+without privileges on the server. It has no published port: visitors reach it only through the reverse proxy, after the
+dashboard has let them in.
+
+## Installing
+
+You need an Ubuntu server, a domain with a wildcard DNS record pointing to it, a proxy in front that ends TLS, such as
+Cloudflare, and a Mailgun account for the sign-in codes.
+
+1. **Server:** clone the repository to `/opt/sandbox-deployer` and run `sudo scripts/server/prepare.sh`. It installs
+   Docker, Sysbox and a firewall that keeps sandboxes away from the server.
+2. **Settings:** run `scripts/setup.sh`. It creates `env/<service>/.env` from the examples, with fresh secrets. Then set:
+   - `env/deployer/.env`: the repository, its read-only key or token, the recipe, the domain and the limits of a sandbox;
+   - `env/api-gateway/.env`, `env/web-admin/.env` and `env/reverse-proxy/.env`: the addresses, the first administrator
+     and the sender of the emails;
+   - `env/email-delivery/.env`: `PROVIDERS=real` and the Mailgun values.
+3. **Visitors' addresses:** if a proxy is in front, copy `env/reverse-proxy/real-ip.conf.example` to `real-ip.conf` and
+   list that proxy's addresses.
+4. **Start:** run `scripts/run-all.sh prod`. It names any setting that is missing before it starts anything.
+5. **Check:** run `scripts/server/check-isolation.sh`.
+
+`scripts/run-all.sh local` starts the same services with fake email. The codes are at
+`http://127.0.0.1:3140/_test/outbox`.
+
+## The recipe
+
+`deploy.sh` in the recipe directory starts the repository inside a sandbox and serves it on the port in
+`SANDBOX_HTTP_PORT`. `env/deployer/recipe.example` runs a repository's compose file. Keep your own in
+`env/deployer/recipe`, which git ignores. It can read:
+
+| Variable | Holds |
+|---|---|
+| `SANDBOX_DIR` | The checked-out repository |
+| `SANDBOX_BRANCH`, `SANDBOX_COMMIT` | What is being deployed |
+| `SANDBOX_URL`, `SANDBOX_HOST` | The sandbox's address |
+| `SANDBOX_HTTP_PORT` | The port to serve on |
+| `SANDBOX_NOTES_FILE` | A file whose text the dashboard shows, such as how to sign in |
+| `SANDBOX_GIT_KEY_FILE` or `SANDBOX_GIT_TOKEN_FILE` | The repository's credential, there only while the recipe runs |
+
+## Continuous integration
+
+Set the repository secret `FORBIDDEN_NAMES` to a regular expression of names that must never appear here, such as your
+product's. CI fails without it.

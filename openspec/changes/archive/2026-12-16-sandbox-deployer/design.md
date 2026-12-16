@@ -180,4 +180,4 @@ previous version; sandboxes keep running meanwhile.
 
 ## Open Questions
 
-- The memory and CPU to give one sandbox. They are settings, to be measured with the first real recipe on the server.
+None. The limits of one sandbox are settings, measured for each repository with its own recipe.
