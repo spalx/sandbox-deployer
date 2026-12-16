@@ -1,0 +1,52 @@
+{
+  "name": "audit-log",
+  "version": "1.0.9",
+  "packageManager": "pnpm@12.14.0",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "nodemon --exitcrash --signal SIGTERM --delay 300ms --watch 'src/**/*.ts' --exec 'ts-node -r tsconfig-paths/register' src/index.ts",
+    "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
+    "start": "node dist/index.js",
+    "migrate": "node dist/migrate.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "jest --selectProjects unit",
+    "test:watch": "jest --selectProjects unit --watch",
+    "test:int": "jest --selectProjects integration --runInBand",
+    "test:coverage": "jest --selectProjects unit --coverage",
+    "lint": "eslint 'src/**/*.{ts,tsx}'",
+    "lint:fix": "eslint 'src/**/*.{ts,tsx}' --fix",
+    "format": "prettier --write 'src/**/*.{ts,tsx,json,md}'"
+  },
+  "dependencies": {
+    "@spalx/app-life-cycle-pkg": "^1.1.0",
+    "@spalx/audit-log-pkg": "1.1.7",
+    "@spalx/common-loggers-pkg": "1.0.5",
+    "@spalx/http-transport-adapter": "1.4.0",
+    "@spalx/rest-pkg": "^1.0.8",
+    "@spalx/service-discovery-pkg": "^1.0.9",
+    "@spalx/telemetry-pkg": "1.4.0",
+    "@spalx/transport-pkg": "^1.5.0",
+    "bullmq": "^6.7.3",
+    "ioredis": "^5.10.1",
+    "pg": "^8.16.3",
+    "reflect-metadata": "^0.2.2",
+    "typeorm": "^1.1.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.4",
+    "@testcontainers/postgresql": "^12.2.0",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^26.6.6",
+    "eslint": "^9.37.0",
+    "eslint-config-prettier": "^10.1.8",
+    "jest": "^30.5.2",
+    "nodemon": "^3.1.10",
+    "prettier": "^3.6.2",
+    "ts-jest": "^29.4.14",
+    "ts-node": "^10.9.2",
+    "tsc-alias": "^1.8.16",
+    "tsconfig-paths": "^4.2.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.45.0"
+  }
+}
