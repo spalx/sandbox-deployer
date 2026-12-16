@@ -94,9 +94,9 @@ watch(sandbox, (shown) => (wasShown.value ||= !!shown), { immediate: true });
           {{ shortCommit(sandbox.commit) }}
         </dd>
       </div>
-      <div v-if="sandbox.data_set">
+      <div v-if="sandbox.data_sets.length">
         <dt class="text-sm text-ink-soft">Starting data</dt>
-        <dd class="wrap-anywhere" data-testid="sandbox-data-set">{{ dataSetsStore.titleOf(sandbox.data_set) }}</dd>
+        <dd class="wrap-anywhere" data-testid="sandbox-data-sets">{{ dataSetsStore.titlesOf(sandbox.data_sets) }}</dd>
       </div>
       <div>
         <dt class="text-sm text-ink-soft">Owner</dt>

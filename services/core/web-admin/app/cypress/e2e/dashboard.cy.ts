@@ -22,13 +22,15 @@ describe('Dashboard', () => {
     cy.get(byTestId('shared-sandboxes')).find(byTestId('sandbox-owner')).should('contain.text', 'Tamar Cohen');
   });
 
-  it('shows the title of the data a sandbox started on, and the name of data that was removed', () => {
+  it('shows the titles of the data a sandbox started on, and the name of data that was removed', () => {
     serverHas(dataSets);
-    dashboardHas([sandbox({ data_set: 'large-shop' }), othersSandbox({ data_set: 'old-shop' })]);
+    dashboardHas([sandbox({ data_sets: ['large-shop', 'small-shop'] }), othersSandbox({ data_sets: ['old-shop'] })]);
     cy.visit('/');
 
-    cy.get(byTestId('own-sandboxes')).find(byTestId('sandbox-data-set')).should('contain.text', 'Large shop');
-    cy.get(byTestId('shared-sandboxes')).find(byTestId('sandbox-data-set')).should('contain.text', 'old-shop');
+    cy.get(byTestId('own-sandboxes'))
+      .find(byTestId('sandbox-data-sets'))
+      .should('contain.text', 'Large shop and Small shop');
+    cy.get(byTestId('shared-sandboxes')).find(byTestId('sandbox-data-sets')).should('contain.text', 'old-shop');
   });
 
   it('explains an empty dashboard', () => {

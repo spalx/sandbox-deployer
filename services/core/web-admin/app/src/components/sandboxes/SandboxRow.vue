@@ -38,9 +38,14 @@ const startedAt = computed(() => sandboxesStore.startedAt[sandbox.id]);
         <span v-if="sandbox.commit" class="font-mono" :title="sandbox.commit" data-testid="sandbox-commit">
           {{ shortCommit(sandbox.commit) }}
         </span>
-        <span v-if="sandbox.data_set" class="wrap-anywhere" title="Starting data" data-testid="sandbox-data-set">
+        <span
+          v-if="sandbox.data_sets.length"
+          class="wrap-anywhere"
+          title="Starting data"
+          data-testid="sandbox-data-sets"
+        >
           <i class="pi pi-database mr-1 text-xs" aria-hidden="true" />
-          <span class="sr-only">Starting data: </span>{{ dataSetsStore.titleOf(sandbox.data_set) }}
+          <span class="sr-only">Starting data: </span>{{ dataSetsStore.titlesOf(sandbox.data_sets) }}
         </span>
         <span class="wrap-anywhere" data-testid="sandbox-owner">{{
           sandbox.is_owner ? 'You' : sandbox.owner.name

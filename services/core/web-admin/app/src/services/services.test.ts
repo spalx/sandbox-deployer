@@ -25,10 +25,10 @@ describe('requests', () => {
     [() => sandboxesService.createSandbox({ branch: 'main' }), 'post', '/sandboxes', { branch: 'main' }],
     [() => sandboxesService.updateSandbox('1', true), 'put', '/sandboxes/1', { is_public: true }],
     [
-      () => sandboxesService.deploySandbox('1', { branch: 'x', data_set: null }),
+      () => sandboxesService.deploySandbox('1', { branch: 'x', data_sets: [] }),
       'post',
       '/sandboxes/1/deployments',
-      { branch: 'x', data_set: null },
+      { branch: 'x', data_sets: [] },
     ],
     [() => sandboxesService.deploySandbox('1'), 'post', '/sandboxes/1/deployments', {}],
     [() => sandboxesService.destroySandbox('1'), 'delete', '/sandboxes/1', undefined],
@@ -65,7 +65,7 @@ describe('requests', () => {
     answerWith(() => ({ data: { results: [aSandbox()] } }));
     expect((await sandboxesService.getSandboxes()).data).toHaveLength(1);
     expect((await usersService.getUsers()).data).toHaveLength(1);
-    answerWith(() => ({ data: { data_sets: [{ name: 'a', title: 'A', description: 'a' }] } }));
+    answerWith(() => ({ data: { data_sets: [{ name: 'a', title: 'A', description: 'a', requires: [] }] } }));
     expect((await sandboxesService.getDataSets()).data).toHaveLength(1);
 
     answerWith(() => ({ status: 403, data: { message: 'Not allowed' } }));

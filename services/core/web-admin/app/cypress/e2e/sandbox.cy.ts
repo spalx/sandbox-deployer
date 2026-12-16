@@ -3,6 +3,7 @@ import {
   byTestId,
   chooseAction,
   dashboardHas,
+  dataSetBox,
   sandboxPageHas,
   serverHas,
   signedInAs,
@@ -89,7 +90,7 @@ describe("Change one's own sandbox", () => {
     chooseAction('Switch branch');
 
     cy.get(byTestId('data-warning')).should('contain.text', 'data will be deleted and it starts clean');
-    cy.get(byTestId('data-set-select')).should('not.exist');
+    cy.get(byTestId('data-sets')).should('not.exist');
     cy.get(byTestId('branch-select')).should('contain.text', 'main').click();
     cy.contains(byTestId('branch-option'), 'release-2.4.0').click();
     cy.get(byTestId('confirm')).should('contain.text', 'Delete data and switch').click();
@@ -160,12 +161,7 @@ describe("Change one's own sandbox", () => {
 });
 
 describe("Change the data of one's own sandbox", () => {
-  const withData = sandbox({ data_set: 'large-shop' });
-
-  function pickData(title: string) {
-    cy.get(byTestId('data-set-select')).click();
-    cy.contains(byTestId('data-set-option'), title).click();
-  }
+  const withData = sandbox({ data_sets: ['large-shop'] });
 
   beforeEach(() => {
     signedInAs();
@@ -174,16 +170,15 @@ describe("Change the data of one's own sandbox", () => {
     cy.intercept('GET', apiUrl('/branches'), { body: branches });
     cy.intercept('POST', apiUrl('/sandboxes/sandbox-1/deployments'), {
       statusCode: 202,
-      body: { ...withData, data_set: 'small-shop', status: 'queued', updated_at: minutesAgo(0) },
+      body: { ...withData, data_sets: ['large-shop', 'small-shop'], status: 'queued', updated_at: minutesAgo(0) },
     }).as('deploy');
     cy.visit('/');
   });
 
   it('keeps it when only the branch is switched', () => {
     chooseAction('Switch branch');
-    cy.get(byTestId('data-set-select')).should('contain.text', 'Large shop');
-    cy.get(byTestId('data-set-description')).should('contain.text', 'A year of orders');
-    cy.get(byTestId('data-warning')).should('contain.text', 'starts from “Large shop”');
+    dataSetBox('Large shop').should('be.checked');
+    cy.get(byTestId('data-warning')).should('contain.text', 'starts with Large shop');
     cy.get(byTestId('branch-select')).click();
     cy.contains(byTestId('branch-option'), 'release-2.4.0').click();
     cy.get(byTestId('confirm')).click();
@@ -191,23 +186,26 @@ describe("Change the data of one's own sandbox", () => {
     cy.wait('@deploy').its('request.body').should('deep.equal', { branch: 'release-2.4.0' });
   });
 
-  it('changes to another data set on the same branch', () => {
+  it('adds another data set on the same branch', () => {
     chooseAction('Switch branch');
     cy.get(byTestId('branch-select')).should('contain.text', 'main');
-    pickData('Small shop');
+    dataSetBox('Small shop').check();
+    cy.get(byTestId('data-warning')).should('contain.text', 'starts with Large shop and Small shop');
     cy.get(byTestId('confirm')).should('contain.text', 'Delete data and redeploy').click();
 
-    cy.wait('@deploy').its('request.body').should('deep.equal', { data_set: 'small-shop' });
-    cy.get(byTestId('sandbox-data-set')).should('contain.text', 'Small shop');
+    cy.wait('@deploy')
+      .its('request.body')
+      .should('deep.equal', { data_sets: ['large-shop', 'small-shop'] });
+    cy.get(byTestId('sandbox-data-sets')).should('contain.text', 'Large shop and Small shop');
   });
 
   it('changes to an empty start', () => {
     chooseAction('Switch branch');
-    pickData('Empty');
+    dataSetBox('Large shop').uncheck();
     cy.get(byTestId('data-warning')).should('contain.text', 'starts clean');
     cy.get(byTestId('confirm')).should('be.enabled').click();
 
-    cy.wait('@deploy').its('request.body').should('deep.equal', { data_set: null });
+    cy.wait('@deploy').its('request.body').should('deep.equal', { data_sets: [] });
   });
 
   it('says that the data set was removed, and takes another', () => {
@@ -215,26 +213,28 @@ describe("Change the data of one's own sandbox", () => {
       statusCode: 400,
       body: { message: 'There is no data set named large-shop' },
     });
-    serverHas(dataSets.slice(1));
+    serverHas(dataSets.slice(2));
     chooseAction('Switch branch');
-    cy.get(byTestId('data-set-select')).should('contain.text', 'Pick the starting data');
+    cy.contains(byTestId('data-set'), 'large-shop').should('contain.text', 'No longer on the server');
     cy.get(byTestId('confirm')).should('be.enabled').click();
     cy.get(byTestId('dialog-error')).should('contain.text', 'There is no data set named large-shop');
 
     cy.intercept('POST', apiUrl('/sandboxes/sandbox-1/deployments'), { statusCode: 202, body: withData }).as('again');
-    pickData('Small shop');
+    dataSetBox('large-shop').uncheck();
+    dataSetBox('Small shop').check();
     cy.get(byTestId('confirm')).click();
-    cy.wait('@again').its('request.body').should('deep.equal', { data_set: 'small-shop' });
+    cy.wait('@again')
+      .its('request.body')
+      .should('deep.equal', { data_sets: ['small-shop'] });
   });
 
   it('can start empty when the last data set was removed', () => {
     serverHas([]);
     chooseAction('Switch branch');
-    cy.get(byTestId('data-set-select')).should('contain.text', 'Pick the starting data');
-    pickData('Empty');
+    dataSetBox('large-shop').should('be.checked').uncheck();
     cy.get(byTestId('confirm')).should('be.enabled').click();
 
-    cy.wait('@deploy').its('request.body').should('deep.equal', { data_set: null });
+    cy.wait('@deploy').its('request.body').should('deep.equal', { data_sets: [] });
   });
 });
 

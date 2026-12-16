@@ -17,6 +17,11 @@ export function signedInAs(user: IUser = member): void {
   cy.intercept('GET', apiUrl('/me'), { body: user }).as('me');
 }
 
+// The checkbox of a data set, by its title.
+export function dataSetBox(title: string) {
+  return cy.contains(byTestId('data-set'), title).find('input');
+}
+
 export function serverHas(dataSets: IDataSet[]): void {
   cy.intercept('GET', apiUrl('/data-sets'), { body: { data_sets: dataSets } }).as('data-sets');
 }

@@ -10,7 +10,7 @@ export function aSandbox(overrides: Partial<ISandbox> = {}): ISandbox {
     branch: 'main',
     commit: 'a1b2c3d4e5f6',
     is_public: false,
-    data_set: null,
+    data_sets: [],
     status: 'running',
     status_reason: null,
     notes: null,

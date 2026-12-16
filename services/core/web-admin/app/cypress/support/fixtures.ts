@@ -15,8 +15,9 @@ export const branches: IBranches = {
 };
 
 export const dataSets: IDataSet[] = [
-  { name: 'large-shop', title: 'Large shop', description: 'A year of orders, with the names masked' },
-  { name: 'small-shop', title: 'Small shop', description: 'One of each product' },
+  { name: 'large-shop', title: 'Large shop', description: 'A year of orders, with the names masked', requires: [] },
+  { name: 'reviews', title: 'Reviews', description: 'What customers said', requires: ['large-shop'] },
+  { name: 'small-shop', title: 'Small shop', description: 'One of each product', requires: [] },
 ];
 
 export function minutesAgo(minutes: number): string {
@@ -45,7 +46,7 @@ export function sandbox(overrides: Partial<ISandbox> = {}): ISandbox {
     branch: 'main',
     commit: branches.branches[1].commit,
     is_public: false,
-    data_set: null,
+    data_sets: [],
     status: 'running',
     status_reason: null,
     notes: null,
