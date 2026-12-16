@@ -70,7 +70,7 @@ expect "the check is closed to visitors" "404" -H "$sandbox" -H 'Cookie: sandbox
 expect "another name under the domain is unknown" "404" -H 'Host: other.example.com' "$base/"
 expect "a look-alike domain is dropped" "000" -H 'Host: sbx-abcd1234.exampleXcom' "$base/"
 
-if docker logs "$name-proxy" 2>&1 | grep -q secret; then
+if grep -q secret <<<"$(docker logs "$name-proxy" 2>&1)"; then
   echo "FAIL a ticket is in the log"
   failures=$((failures + 1))
 else
