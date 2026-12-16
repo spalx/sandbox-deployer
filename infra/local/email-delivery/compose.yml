@@ -1,0 +1,7 @@
+services:
+  email-delivery:
+    environment:
+      - NODE_ENV=test
+      - PROVIDERS=fake
+    ports:
+      - 127.0.0.1:3140:3140

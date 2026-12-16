@@ -4,3 +4,7 @@ dist/
 coverage/
 *.log
 .env
+/env/**/*.conf
+/env/iam/keys/
+/env/deployer/recipe/
+/env/deployer/keys/

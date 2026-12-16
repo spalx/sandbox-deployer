@@ -1,0 +1,124 @@
+resolver 127.0.0.11 valid=5s ipv6=off;
+include /etc/nginx/snippets/real-ip.conf;
+
+# No query string: it holds the ticket that opens a sandbox. Each server names this log, which replaces the image's own.
+log_format requests escape=json '{"time":"$time_iso8601","host":"$host","method":"$request_method","path":"$uri",'
+  '"status":$status,"bytes":$body_bytes_sent,"seconds":$request_time,"address":"$remote_addr"}';
+server_tokens off;
+client_max_body_size 1m;
+
+map $host $sandbox_slug {
+  default                           '';
+  "~^sbx-(?<slug>[a-z0-9]{8})\."    $slug;
+}
+
+map $http_upgrade $connection_header {
+  default upgrade;
+  ''      '';
+}
+
+# A sandbox runs unreviewed code, so it never receives the pass that let its visitor in.
+map $http_cookie $cookie_without_pass {
+  default                                                              $http_cookie;
+  "~^sandbox_pass=[^;]*(?:;\s*(?<after_first>.*))?$"                   $after_first;
+  "~^(?<before>.*?);\s*sandbox_pass=[^;]*(?<after>;.*)?$"              $before$after;
+}
+
+proxy_http_version 1.1;
+proxy_set_header Host $host;
+proxy_set_header Upgrade $http_upgrade;
+proxy_set_header Connection $connection_header;
+proxy_set_header X-Real-IP $remote_addr;
+proxy_set_header X-Forwarded-For $remote_addr;
+proxy_set_header X-Forwarded-Proto ${PUBLIC_SCHEME};
+proxy_set_header X-Sandbox-Slug "";
+
+server {
+  access_log /var/log/nginx/access.log requests;
+  listen 80 default_server;
+  return 444;
+}
+
+server {
+  access_log /var/log/nginx/access.log requests;
+  listen 80;
+  server_name ${DASHBOARD_HOST};
+  set $web_admin web-admin;
+
+  location / {
+    proxy_pass http://$web_admin:5174;
+  }
+}
+
+server {
+  access_log /var/log/nginx/access.log requests;
+  listen 80;
+  server_name ${API_HOST};
+  set $api_gateway api-gateway;
+
+  location /api/ {
+    proxy_pass http://$api_gateway:3005;
+  }
+
+  location /socket.io/ {
+    proxy_pass http://$api_gateway:3005;
+    proxy_read_timeout 1h;
+  }
+
+  location / {
+    return 404;
+  }
+}
+
+server {
+  access_log /var/log/nginx/access.log requests;
+  listen 80;
+  server_name *.${SANDBOX_DOMAIN};
+  set $api_gateway api-gateway;
+  set $sandbox sbx-$sandbox_slug;
+  client_max_body_size 100m;
+
+  if ($sandbox_slug = '') {
+    return 404;
+  }
+
+  location = /__sandbox/enter {
+    proxy_pass http://$api_gateway:3005/internal/sandbox-access/enter$is_args$args;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto ${PUBLIC_SCHEME};
+    proxy_set_header X-Sandbox-Slug $sandbox_slug;
+  }
+
+  location = /__sandbox/check {
+    internal;
+    proxy_pass http://$api_gateway:3005/internal/sandbox-access/check;
+    proxy_pass_request_body off;
+    proxy_set_header Content-Length "";
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Sandbox-Slug $sandbox_slug;
+  }
+
+  location / {
+    auth_request /__sandbox/check;
+    error_page 401 = @dashboard;
+
+    proxy_pass http://$sandbox:80;
+    proxy_set_header Host $host;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $connection_header;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto ${PUBLIC_SCHEME};
+    proxy_set_header X-Sandbox-Slug "";
+    proxy_set_header Cookie $cookie_without_pass;
+    proxy_read_timeout 1h;
+  }
+
+  location @dashboard {
+    return 302 ${DASHBOARD_URL};
+  }
+}

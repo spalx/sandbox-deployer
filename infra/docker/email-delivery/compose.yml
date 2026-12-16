@@ -1,0 +1,11 @@
+services:
+  email-delivery:
+    environment:
+      - OTEL_SDK_DISABLED=true
+    networks:
+      - shared-internal-network
+
+networks:
+  shared-internal-network:
+    name: sandbox-deployer-shared-internal-network
+    external: true

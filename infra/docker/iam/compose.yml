@@ -1,0 +1,17 @@
+services:
+  iam:
+    environment:
+      - OTEL_SDK_DISABLED=true
+    networks:
+      - shared-internal-network
+
+  iam-db-exporter:
+    profiles: [metrics]
+
+  iam-db-backup:
+    profiles: [backup]
+
+networks:
+  shared-internal-network:
+    name: sandbox-deployer-shared-internal-network
+    external: true

@@ -1,0 +1,17 @@
+services:
+  audit-log:
+    environment:
+      - OTEL_SDK_DISABLED=true
+    networks:
+      - shared-internal-network
+
+  audit-log-db-exporter:
+    profiles: [metrics]
+
+  audit-log-db-backup:
+    profiles: [backup]
+
+networks:
+  shared-internal-network:
+    name: sandbox-deployer-shared-internal-network
+    external: true

@@ -1,0 +1,18 @@
+services:
+  kafka:
+    environment:
+      - KAFKA_HEAP_OPTS=-Xms256m -Xmx512m
+    networks:
+      - shared-internal-network
+
+  register-kafka:
+    networks:
+      - shared-internal-network
+
+  kafka-exporter:
+    profiles: [metrics]
+
+networks:
+  shared-internal-network:
+    name: sandbox-deployer-shared-internal-network
+    external: true
