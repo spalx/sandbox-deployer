@@ -9,6 +9,7 @@ MODES=(prod local)
 
 KAFKA_CLIENTS="env/kafka/clients.conf"
 IAM_KEYS="env/iam/keys"
+KAFKA_UID=1000
 
 fail() {
   printf 'Error: %s\n' "$*" >&2
@@ -126,7 +127,9 @@ copy_env() {
     (umask 077 && cp "env/${service}/.env" "${path}/.env")
     grep -q '^TRANSPORT_TRUSTED_KEYS=' "${path}/.env" && set_env_value "${path}/.env" TRANSPORT_TRUSTED_KEYS "$keys"
   done
-  cp "$KAFKA_CLIENTS" services/shared/kafka/clients.conf
+  (umask 077 && cp "$KAFKA_CLIENTS" services/shared/kafka/clients.conf)
+  # Kafka's container reads it as this user.
+  [[ "$(id -u)" == 0 ]] && chown "${KAFKA_UID}:${KAFKA_UID}" services/shared/kafka/clients.conf
   if [[ -f env/reverse-proxy/real-ip.conf ]]; then
     cp env/reverse-proxy/real-ip.conf services/core/reverse-proxy/real-ip.conf
   else
