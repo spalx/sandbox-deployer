@@ -76,4 +76,18 @@ if grep -q secret <<<"$(docker logs "$name-proxy" 2>&1)"; then
 else
   echo "ok   no ticket in the log"
 fi
+# The ticket's request, as a log pipeline reads it: one JSON object with the common access-log fields.
+record="$(grep '/__sandbox/enter' <<<"$(docker logs "$name-proxy" 2>/dev/null)" | tail -1)"
+if python3 -c 'import json, sys
+r = json.loads(sys.argv[1])
+want = {"time", "host", "method", "path", "protocol", "status", "bytes", "request_time", "upstream_time", "ip",
+        "user_agent"}
+assert set(r) == want, sorted(r)
+assert r["host"] == "sbx-abcd1234.example.com" and r["path"] == "/__sandbox/enter" and r["status"] == "200", r' \
+  "$record" 2>/dev/null; then
+  echo "ok   each request is one JSON line with the common fields"
+else
+  echo "FAIL each request is one JSON line with the common fields: $record"
+  failures=$((failures + 1))
+fi
 exit "$((failures > 0))"

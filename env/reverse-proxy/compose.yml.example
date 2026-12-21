@@ -1,0 +1,14 @@
+# Copy to compose.yml beside this file (never tracked): merged after the proxy's own compose file, it sends the proxy's
+# output to a log collector on this host instead of Docker's local files. Asynchronous: a stopped collector never blocks
+# the proxy, and docker logs keeps working from Docker's own copy. The label marks it as an access log.
+services:
+  reverse-proxy:
+    labels:
+      logs.access-log: "true"
+    logging:
+      driver: fluentd
+      options:
+        fluentd-address: 127.0.0.1:24224
+        fluentd-async: "true"
+        tag: reverse-proxy
+        labels: logs.access-log

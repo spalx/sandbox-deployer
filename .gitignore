@@ -5,6 +5,7 @@ coverage/
 *.log
 .env
 /env/**/*.conf
+/env/**/compose.yml
 /env/iam/keys/
 /env/deployer/recipe/
 /env/deployer/keys/

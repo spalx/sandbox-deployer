@@ -76,6 +76,8 @@ compose_args() {
   [[ -f "infra/docker/${service}/compose.yml" ]] && printf -- '-f\ninfra/docker/%s/compose.yml\n' "$service"
   [[ "$mode" == "local" && -f "infra/local/${service}/compose.yml" ]] \
     && printf -- '-f\ninfra/local/%s/compose.yml\n' "$service"
+  # This server's own additions, never tracked, such as where the reverse proxy sends its logs.
+  [[ -f "env/${service}/compose.yml" ]] && printf -- '-f\nenv/%s/compose.yml\n' "$service"
   return 0
 }
 
