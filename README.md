@@ -22,8 +22,11 @@ Cloudflare, and a Mailgun account for the sign-in codes.
    - `env/email-delivery/.env`: `PROVIDERS=real` and the Mailgun values.
 3. **Visitors' addresses:** if a proxy is in front, copy `env/reverse-proxy/real-ip.conf.example` to `real-ip.conf` and
    list that proxy's addresses.
-4. **Start:** run `scripts/run-all.sh prod`. It names any setting that is missing before it starts anything.
-5. **Check:** run `scripts/server/check-isolation.sh`.
+4. **Request logs (optional):** the proxy logs one JSON line per request, without query strings. To send them to a log
+   collector, copy `env/reverse-proxy/compose.yml.example` to `compose.yml` beside it: it logs through Docker's
+   `fluentd` driver to `127.0.0.1:24224`, asynchronously, so a stopped collector never blocks the proxy.
+5. **Start:** run `scripts/run-all.sh prod`. It names any setting that is missing before it starts anything.
+6. **Check:** run `scripts/server/check-isolation.sh`.
 
 `scripts/run-all.sh local` starts the same services with fake email. The codes are at
 `http://127.0.0.1:3140/_test/outbox`.

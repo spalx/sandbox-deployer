@@ -2,8 +2,10 @@ resolver 127.0.0.11 valid=5s ipv6=off;
 include /etc/nginx/snippets/real-ip.conf;
 
 # No query string: it holds the ticket that opens a sandbox. Each server names this log, which replaces the image's own.
+# The field names are the common ones for an access log, so a log pipeline can mask the client's address and user agent.
 log_format requests escape=json '{"time":"$time_iso8601","host":"$host","method":"$request_method","path":"$uri",'
-  '"status":$status,"bytes":$body_bytes_sent,"seconds":$request_time,"address":"$remote_addr"}';
+  '"protocol":"$server_protocol","status":"$status","bytes":$body_bytes_sent,"request_time":$request_time,'
+  '"upstream_time":"$upstream_response_time","ip":"$remote_addr","user_agent":"$http_user_agent"}';
 server_tokens off;
 client_max_body_size 1m;
 
